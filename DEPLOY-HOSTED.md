@@ -9,6 +9,9 @@ docker build -t briefgate . && docker run -p 8000:8000 briefgate
 python3 smoke_hosted.py http://127.0.0.1:8000   # 10/10 expected
 ```
 
+Live instance: https://briefgate-cortensor-production.up.railway.app/
+(redeploy from the GitHub repo after each push, then re-run the smoke check).
+
 Railway (same pattern as the OrbitPay hosted demo): New Project →
 Deploy from GitHub repo `dululac-pixel/briefgate-cortensor` → Railway
 detects the `Dockerfile` → Generate Domain. No environment variables are

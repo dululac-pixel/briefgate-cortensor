@@ -296,182 +296,256 @@ PAGE = r"""<!doctype html>
 <title>BriefGate — check a hackathon brief before you build</title>
 <meta name="description" content="Paste a hackathon brief. Eleven deterministic checks, three specialist agents, one verdict: GAS, PANTAU or BUNUH. Free account, saved history.">
 <style>
-:root{--ink:#101c33;--mut:#5b6b82;--line:#dbe3ee;--bg:#f3f6fb;--card:#fff;--gas:#0a7d4f;--gasbg:#e6f6ee;--warn:#9a6200;--warnbg:#fff3d6;--fail:#b42318;--failbg:#fdecea;--acc:#2456d6;--navy:#0b1730}
-*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-a{color:var(--acc)} .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
-header{background:linear-gradient(160deg,#0b1730,#14305e);color:#fff}
-nav{display:flex;align-items:center;gap:16px;padding:16px 0;flex-wrap:wrap}
-.logo{font-weight:850;font-size:23px}.logo span{color:#7db4ff}
-nav a{color:#cfe0ff;text-decoration:none;font-size:14.5px}nav .sp{flex:1}
-.btn{border:1px solid #3a5c94;background:transparent;color:#e6efff;border-radius:10px;padding:8px 16px;cursor:pointer;font:inherit;font-size:14.5px}
-.btn.primary{background:#2f6bf0;border-color:#2f6bf0;color:#fff;font-weight:700}
-.btn:hover{filter:brightness(1.12)} .who{color:#cfe0ff;font-size:14px}
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;padding:44px 0 54px;align-items:center}
-@media(max-width:880px){.hero{grid-template-columns:1fr}}
-.hero h1{font-size:42px;line-height:1.12;margin:0 0 14px}.hero p{color:#c9dbfb;font-size:17.5px;margin:0 0 22px}
-.hero .ctaRow{display:flex;gap:12px;flex-wrap:wrap}.big{padding:14px 26px;font-size:16.5px;border-radius:12px}
-.stats{display:flex;gap:26px;margin-top:30px;flex-wrap:wrap}.stats b{font-size:24px;display:block}.stats span{color:#9db9e8;font-size:13px}
-.mock{background:#fff;color:var(--ink);border-radius:16px;padding:20px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
-.mock .v{font-size:34px;font-weight:850;color:var(--gas)} .mock .bar{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--gas) 72%,#e0a400 72% 100%);margin:12px 0}
-.mock li{font-size:14px;color:var(--mut);margin:5px 0}.mock ul{padding-left:18px;margin:8px 0}
-main{padding:30px 0 64px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:880px){.grid{grid-template-columns:1fr}.hero h1{font-size:32px}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 1px 3px rgba(16,28,51,.06)}
-.card h2{margin:0 0 6px;font-size:20px}.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
-label{font-size:13px;font-weight:650;color:var(--mut);display:block;margin:12px 0 5px}
-input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;background:#fbfcfe}
-textarea{min-height:220px;resize:vertical;font-size:14px}
-.samples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px;color:var(--ink)}
+:root{--ink:#17171c;--mut:#6b6f76;--faint:#9a9ea6;--line:#e6e6ea;--bg:#fafafa;--card:#fff;
+--gas:#0a7d4f;--gasbg:#e7f6ee;--warn:#96600a;--warnbg:#fdf3dc;--fail:#c02b1d;--failbg:#fdecea;
+--acc:#4f46e5;--acc2:#4338ca;--side:#101014;--side2:#1a1a21;--sidetx:#c9c9d1;--radius:12px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+/* ---------- app shell ---------- */
+.shell{display:flex;min-height:100vh}
+aside{width:248px;flex:0 0 248px;background:var(--side);color:var(--sidetx);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 14px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:17px;letter-spacing:-.01em;padding:2px 8px 16px}
+.logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#22c55e);display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff}
+.logo small{display:block;font-size:11px;font-weight:500;color:#8b8b96;letter-spacing:.02em}
+.navlabel{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#74747f;padding:14px 8px 6px}
+aside nav a{display:flex;align-items:center;gap:10px;color:var(--sidetx);padding:7px 8px;border-radius:8px;font-size:14px}
+aside nav a:hover{background:var(--side2);color:#fff;text-decoration:none}
+aside nav a.on{background:#23232c;color:#fff}
+aside nav a .ic{width:16px;text-align:center;color:#8b8b96;font-size:13px}
+aside nav a .cnt{margin-left:auto;font-size:11.5px;background:#26262f;color:#a7a7b3;border-radius:999px;padding:1px 8px}
+.sidefoot{margin-top:auto;border-top:1px solid #23232c;padding-top:14px}
+.live{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#a7a7b3;padding:0 8px 12px}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.who{color:#fff;font-size:13.5px;padding:0 8px 10px;min-height:18px}
+.sbtn{display:block;width:100%;text-align:center;border:1px solid #2e2e38;background:transparent;color:#e8e8ee;border-radius:9px;padding:9px 12px;cursor:pointer;font:inherit;font-size:14px;margin-top:8px}
+.sbtn.primary{background:#fff;border-color:#fff;color:#101014;font-weight:650}
+.sbtn:hover{filter:brightness(1.15)}
+main{flex:1;min-width:0}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(250,250,250,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 32px}
+.crumb{font-size:13.5px;color:var(--mut)}.crumb b{color:var(--ink);font-weight:650}
+.topbar .sp{flex:1}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
+.tbtn.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
+.tbtn:hover{border-color:#c9c9d1}.tbtn.primary:hover{background:var(--acc2)}
+.wrap{max-width:1180px;margin:0 auto;padding:30px 32px 70px}
+/* ---------- hero / KPI ---------- */
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.025em;margin:8px 0 10px;max-width:720px}
+.lede{color:var(--mut);font-size:16px;max-width:760px;margin:0}
+.lede b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.kpi .v{font-size:40px;font-weight:750;line-height:1.05}
+.kpi .v small{font-size:20px;color:var(--faint);font-weight:650}
+.kpi .l{color:var(--mut);font-size:13px;margin-top:5px}
+.kpi .d{font-size:12.5px;margin-top:8px;color:var(--gas);font-weight:600}
+/* ---------- cards / audit ---------- */
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.card h2{margin:0 0 4px;font-size:16.5px;letter-spacing:-.01em}
+.card .step{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.sub{color:var(--mut);font-size:13.5px;margin:0 0 14px}
+label{font-size:12.5px;font-weight:600;color:var(--mut);display:block;margin:14px 0 5px}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(79,70,229,.35);border-color:var(--acc)}
+textarea{min-height:210px;resize:vertical;font-size:13.5px;line-height:1.5}
+.samples{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:12.5px;color:var(--mut);font:inherit}
 .chip:hover{border-color:var(--acc);color:var(--acc)}
-.cta{margin-top:16px;width:100%;background:var(--acc);color:#fff;border:0;border-radius:11px;padding:14px;font-size:16px;font-weight:750;cursor:pointer}
-.cta:disabled{opacity:.55;cursor:wait}
-.err{display:none;margin-top:12px;background:var(--failbg);color:var(--fail);border-radius:10px;padding:10px 12px;font-size:14px}
-.ok{display:none;margin-top:12px;background:var(--gasbg);color:var(--gas);border-radius:10px;padding:10px 12px;font-size:14px}
-.verdict{border-radius:13px;padding:20px;display:none}.verdict .v{font-size:44px;font-weight:850;line-height:1}
+.cta{margin-top:16px;width:100%;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;font:inherit}
+.cta:hover{background:var(--acc2)}.cta:disabled{opacity:.55;cursor:wait}
+.err{display:none;margin-top:12px;background:var(--failbg);color:var(--fail);border-radius:9px;padding:10px 12px;font-size:13.5px}
+.ok{display:none;margin-top:12px;background:var(--gasbg);color:var(--gas);border-radius:9px;padding:10px 12px;font-size:13.5px}
+.empty{color:var(--mut);border:1.5px dashed var(--line);border-radius:11px;padding:44px 18px;text-align:center;font-size:14px}
+.verdict{border-radius:11px;padding:20px 22px;display:none}
+.verdict .row{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.verdict .v{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.verdict .frac{font-size:30px;font-weight:750;opacity:.85}
+.verdict .frac small{font-size:15px;font-weight:600;opacity:.7}
 .v-GAS{background:var(--gasbg);color:var(--gas)}.v-PANTAU{background:var(--warnbg);color:var(--warn)}.v-BUNUH{background:var(--failbg);color:var(--fail)}
-.meter{height:12px;border-radius:7px;background:#e6ecf5;overflow:hidden;display:flex;margin:14px 0 4px}
+.meter{height:9px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;display:flex;margin:16px 0 8px}
 .meter i{display:block;height:100%}.m-pass{background:var(--gas)}.m-warn{background:#e0a400}.m-fail{background:var(--fail)}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;font-size:14px}
-.facts div{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.facts b{display:block;font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-.empty{color:var(--mut);border:1.5px dashed var(--line);border-radius:12px;padding:36px 18px;text-align:center}
-section{margin-top:22px}.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(315px,1fr));gap:12px}
-.check{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:11px;padding:13px 15px;background:#fff}
-.check.pass{border-left-color:var(--gas)}.check.warn{border-left-color:#e0a400}.check.fail{border-left-color:var(--fail)}
-.check .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.check .name{font-weight:700;font-size:15px;text-transform:capitalize}
-.pill{font-size:11px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:3px 9px;white-space:nowrap}
-.pill.pass{background:var(--gasbg);color:var(--gas)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.fail{background:var(--failbg);color:var(--fail)}
-.pill.GAS{background:var(--gasbg);color:var(--gas)}.pill.PANTAU{background:var(--warnbg);color:var(--warn)}.pill.BUNUH{background:var(--failbg);color:var(--fail)}
-.ev{color:var(--mut);font-size:13.5px;margin-top:7px;word-wrap:break-word}.fix{font-size:13.5px;margin-top:6px}
-.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.agent{border:1px solid var(--line);border-radius:11px;padding:15px;background:#fbfcfe}
-.agent h3{margin:0 0 6px;font-size:15px}.agent ul{margin:9px 0 0;padding-left:17px;font-size:13.5px;color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-tr.clickable{cursor:pointer}tr.clickable:hover td{background:#f2f6fd}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}.step .n{font-size:13px;font-weight:800;color:var(--acc)}
-.step h3{margin:6px 0}.step p{color:var(--mut);font-size:14.5px;margin:0}
-.exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.ex{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;text-align:left;font:inherit}
-.ex:hover{border-color:var(--acc);box-shadow:0 4px 16px rgba(36,86,214,.12)}
-.ex h3{margin:0 0 6px;font-size:16px}.ex p{color:var(--mut);font-size:13.5px;margin:8px 0 0}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:160px}.toolbar select{width:auto}
-.modal{position:fixed;inset:0;background:rgba(8,16,34,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
-.modal.open{display:flex}.sheet{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:26px}
-.sheet h2{margin:0 0 4px}.tabs{display:flex;gap:8px;margin:16px 0}.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-weight:650}
-.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.detailBrief{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--line);border-radius:11px;padding:14px;font-size:13.5px;max-height:260px;overflow:auto}
-.rowBtns{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 15px;cursor:pointer;font:inherit;font-size:14px}
-.ghost:hover{border-color:var(--acc);color:var(--acc)}.ghost.danger:hover{border-color:var(--fail);color:var(--fail)}
-footer{color:var(--mut);font-size:13.5px;padding:28px 0 44px;border-top:1px solid var(--line);background:#fff}
-details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:10px}
-summary{font-weight:700;cursor:pointer}details p{color:var(--mut);font-size:14.5px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;font-size:13.5px}
+.facts div{border:1px solid var(--line);border-radius:10px;padding:11px 13px;word-wrap:break-word}
+.facts b{display:block;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+section{margin-top:16px}
+.sechead{display:flex;align-items:baseline;gap:12px;margin:26px 0 12px}
+.sechead h2{margin:0;font-size:19px;letter-spacing:-.015em}
+.sechead p{margin:0;color:var(--mut);font-size:13.5px}
+/* ---------- tables ---------- */
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--faint);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid #efeff2;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#fafaff}
+td .cname{font-weight:650;text-transform:capitalize;white-space:nowrap}
+td .ev{color:var(--mut);word-wrap:break-word;min-width:220px}
+td .fix{color:var(--ink);min-width:170px}
+td .idx{color:var(--faint)}
+.pill{display:inline-block;font-size:11px;font-weight:750;letter-spacing:.05em;border-radius:999px;padding:2.5px 9px;white-space:nowrap}
+.pill.pass,.pill.GAS{background:var(--gasbg);color:var(--gas)}
+.pill.warn,.pill.PANTAU{background:var(--warnbg);color:var(--warn)}
+.pill.fail,.pill.BUNUH{background:var(--failbg);color:var(--fail)}
+tr.clickable{cursor:pointer}
+/* ---------- agents / examples / steps ---------- */
+.agents{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.agent{border:1px solid var(--line);border-radius:var(--radius);padding:18px;background:#fff}
+.agent h3{margin:0 0 3px;font-size:15px}.agent ul{margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--mut)}
+.agent li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #efeff2;text-transform:capitalize}
+.exgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(198px,1fr));gap:14px}
+.ex{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;cursor:pointer;text-align:left;font:inherit;color:var(--ink)}
+.ex:hover{border-color:#c7c7f5;box-shadow:0 6px 20px rgba(23,23,28,.06)}
+.ex h3{margin:0 0 8px;font-size:15px}.ex p{color:var(--mut);font-size:13px;margin:10px 0 0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stepc{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.stepc .n{font-size:12px;font-weight:800;color:var(--acc)}
+.stepc h3{margin:7px 0 5px;font-size:15px}.stepc p{color:var(--mut);font-size:13.5px;margin:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.toolbar input{flex:1;min-width:170px}.toolbar select{width:auto}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;font:inherit;font-size:13.5px;color:var(--ink)}
+.ghost:hover{border-color:var(--acc);color:var(--acc)}.ghost.danger{padding:5px 11px;font-size:12.5px}
+.ghost.danger:hover{border-color:var(--fail);color:var(--fail)}
+.rowBtns{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.detailBrief{white-space:pre-wrap;background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;max-height:260px;overflow:auto}
+details{background:#fff;border:1px solid var(--line);border-radius:11px;padding:15px 18px;margin-top:10px}
+summary{font-weight:650;cursor:pointer;font-size:14.5px}details p{color:var(--mut);font-size:14px;margin:10px 0 2px}
+footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px solid var(--line);max-width:1180px;margin:0 auto}
+.modal{position:fixed;inset:0;background:rgba(16,16,20,.5);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal.open{display:flex}.sheet{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.sheet h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}
+.tabs{display:flex;gap:8px;margin:16px 0}.tabs button{flex:1;padding:9px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-weight:650}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.agents,.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.shell{flex-direction:column}aside{width:auto;flex:none;height:auto;position:static}
+ aside nav{display:flex;flex-wrap:wrap;gap:2px}.navlabel{display:none}.sidefoot{border:0;padding-top:8px}
+ .wrap{padding:22px 18px 56px}.topbar{padding:11px 18px}h1{font-size:27px}.agents,.steps{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="wrap">
-<nav><div class="logo">Brief<span>Gate</span></div>
-<a href="#check">Check a brief</a><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#workspace">My workspace</a>
-<span class="sp"></span><span class="who" id="who"></span>
-<button class="btn" id="loginBtn">Log in</button>
-<button class="btn primary" id="signupBtn">Create free account</button>
-<button class="btn" id="logoutBtn" style="display:none">Log out</button></nav>
-<div class="hero"><div>
-<h1>Don't build for weeks on a brief that was never going to pay.</h1>
-<p>Paste any hackathon brief. BriefGate runs <b>eleven deterministic checks</b> — prize rail, amounts, payout terms, entry fee, KYC timing, eligibility, deadline, required stack, submission items, channel, judging criteria — with three specialist agents, and gives one verdict: <b>GAS</b> go, <b>PANTAU</b> watch, <b>BUNUH</b> kill. Every check quotes its evidence from your text.</p>
-<div class="ctaRow"><button class="btn primary big" onclick="document.getElementById('check').scrollIntoView({behavior:'smooth'})">Check a brief — free</button>
-<button class="btn big" id="heroSample">Try the Cortensor sample</button></div>
-<div class="stats"><div><b>11</b><span>checks per brief</span></div>
-<div><b>3 + 1</b><span>specialist agents + coordinator</span></div>
-<div><b id="statAudits">–</b><span>saved audits on this service</span></div>
-<div><b>0</b><span>entry fee, ever</span></div></div>
-</div>
-<div class="mock"><div style="color:var(--mut);font-size:13px;font-weight:700">LIVE EXAMPLE · CORTENSOR HACKATHON #5</div>
-<div class="v">GAS</div><div class="bar"></div>
-<div style="font-size:14px">8 GAS · 3 WARN · 0 FAIL — prize rail $COR named, amounts listed, deadline stated.</div>
-<ul><li>✓ Prize rail, amounts, payout terms found in text</li>
-<li>⚠ Identity check possible at prize distribution — confirm timing</li>
-<li>✓ Submission items + judging criteria named</li></ul>
-<div style="font-size:13px;color:var(--mut)">Deterministic code decides. Agents explain tool output only — brief text never enters the model prompt.</div>
-</div></div></div></header>
-
-<main class="wrap">
-<div class="grid" id="check">
- <div class="card"><h2>1 · Paste the brief</h2>
-  <p class="sub">Copy the full listing text — prizes, deadline, rules, submission requirements. Works as guest; log in to save it to your workspace.</p>
-  <label for="title">Title (optional)</label><input id="title" placeholder="e.g. Cortensor Hackathon #5">
-  <label for="brief">Hackathon brief</label><textarea id="brief" placeholder="Paste the brief here…"></textarea>
-  <div class="samples" id="samples"></div>
-  <button class="cta" id="run">Run the 11 checks</button>
-  <div class="err" id="err"></div><div class="ok" id="savedOk"></div>
+<div class="shell">
+<aside>
+ <div class="logo"><span class="mark">B</span><span>BriefGate<small>Hackathon brief auditor</small></span></div>
+ <div class="navlabel">Audit</div>
+ <nav>
+  <a href="#top" class="on"><span class="ic">◈</span>Overview</a>
+  <a href="#check"><span class="ic">✓</span>Check a brief<span class="cnt">11 checks</span></a>
+  <a href="#checksCard"><span class="ic">☰</span>Checks detail</a>
+  <a href="#agents"><span class="ic">⬡</span>Multi-agent split<span class="cnt">3 + 1</span></a>
+ </nav>
+ <div class="navlabel">Workspace</div>
+ <nav>
+  <a href="#workspace"><span class="ic">▤</span>My workspace</a>
+  <a href="#examples"><span class="ic">▶</span>Real examples<span class="cnt">5</span></a>
+  <a href="#how"><span class="ic">?</span>How it works</a>
+  <a href="#upstream"><span class="ic">↗</span>Upstream status</a>
+ </nav>
+ <div class="sidefoot">
+  <div class="live"><span class="dot"></span>Service live · deterministic engine</div>
+  <div class="who" id="who"></div>
+  <button class="sbtn" id="loginBtn">Log in</button>
+  <button class="sbtn primary" id="signupBtn">Create free account</button>
+  <button class="sbtn" id="logoutBtn" style="display:none">Log out</button>
  </div>
- <div class="card"><h2>2 · Verdict &amp; next steps</h2>
-  <p class="sub">Evidence is quoted from the brief you pasted — nothing is invented.</p>
-  <div class="empty" id="empty">No audit yet.<br>Load a real example below or paste your own brief, then run the checks.</div>
-  <div class="verdict" id="verdict"><div class="v" id="vword"></div><div id="vwhy" style="margin-top:6px"></div>
-   <div class="meter"><i class="m-pass" id="mPass"></i><i class="m-warn" id="mWarn"></i><i class="m-fail" id="mFail"></i></div>
-   <div id="vscore" style="font-weight:650;font-size:14.5px"></div></div>
-  <div class="facts" id="facts" style="display:none"></div>
-  <div id="warnings" style="margin-top:12px;font-size:14px"></div>
-  <div id="nextSteps" style="margin-top:14px"></div>
-  <div class="rowBtns" id="exportBtns" style="display:none">
-   <button class="ghost" id="copyReport">Copy report (Markdown)</button>
-   <button class="ghost" id="dlJson">Download JSON</button></div>
+</aside>
+<main id="top">
+ <div class="topbar"><span class="crumb">BriefGate&nbsp;/&nbsp;<b>Overview</b></span><span class="sp"></span>
+  <button class="tbtn" id="heroSample">Try the Cortensor sample</button>
+  <button class="tbtn primary" onclick="document.getElementById('check').scrollIntoView({behavior:'smooth'})">Check a brief — free</button></div>
+ <div class="wrap">
+  <div class="eyebrow">Cortensor Hackathon #5 · OpenMinion agents</div>
+  <h1>Don't build for weeks on a brief that was never going to pay.</h1>
+  <p class="lede">Paste any hackathon brief. BriefGate runs <b>eleven deterministic checks</b> — prize rail, amounts, payout terms, entry fee, KYC timing, eligibility, deadline, required stack, submission items, channel, judging criteria — with three specialist agents, and gives one verdict: <b>GAS</b> go, <b>PANTAU</b> watch, <b>BUNUH</b> kill. Every check quotes its evidence from your text.</p>
+
+  <div class="kpis">
+   <div class="kpi"><div class="v num">11</div><div class="l">Deterministic checks per brief</div><div class="d">Evidence quoted, never invented</div></div>
+   <div class="kpi"><div class="v num">3<small> + 1</small></div><div class="l">Specialist agents + coordinator</div><div class="d">11/11 coverage verified</div></div>
+   <div class="kpi"><div class="v num" id="statAudits">–</div><div class="l">Saved audits on this service</div><div class="d" id="statUsers">Free accounts, saved history</div></div>
+   <div class="kpi"><div class="v num">0</div><div class="l">Entry fee, ever</div><div class="d">Guests can audit without an account</div></div>
+  </div>
+
+  <div class="grid" id="check">
+   <div class="card"><div class="step">Step 1</div><h2>Paste the brief</h2>
+    <p class="sub">Copy the full listing text — prizes, deadline, rules, submission requirements. Works as guest; log in to save it to your workspace.</p>
+    <label for="title">Title (optional)</label><input id="title" placeholder="e.g. Cortensor Hackathon #5">
+    <label for="brief">Hackathon brief</label><textarea id="brief" placeholder="Paste the brief here…"></textarea>
+    <div class="samples" id="samples"></div>
+    <button class="cta" id="run">Run the 11 checks</button>
+    <div class="err" id="err"></div><div class="ok" id="savedOk"></div>
+   </div>
+   <div class="card"><div class="step">Step 2</div><h2>Verdict &amp; next steps</h2>
+    <p class="sub">Evidence is quoted from the brief you pasted — nothing is invented. Deterministic code decides; agents explain tool output only.</p>
+    <div class="empty" id="empty">No audit yet.<br>Load a real example below or paste your own brief, then run the checks.</div>
+    <div class="verdict" id="verdict"><div class="row"><div class="v" id="vword"></div><div class="frac num" id="vfrac"></div></div>
+     <div id="vwhy" style="margin-top:8px;font-size:14.5px"></div>
+     <div class="meter"><i class="m-pass" id="mPass"></i><i class="m-warn" id="mWarn"></i><i class="m-fail" id="mFail"></i></div>
+     <div id="vscore" style="font-weight:650;font-size:14px"></div></div>
+    <div class="facts" id="facts" style="display:none"></div>
+    <div id="warnings" style="margin-top:14px;font-size:13.5px;color:var(--warn)"></div>
+    <div id="nextSteps" style="margin-top:14px"></div>
+    <div class="rowBtns" id="exportBtns" style="display:none">
+     <button class="ghost" id="copyReport">Copy report (Markdown)</button>
+     <button class="ghost" id="dlJson">Download JSON</button></div>
+   </div>
+  </div>
+
+  <section class="card" id="checksCard" style="display:none">
+   <div class="step">Detail</div><h2>The eleven checks</h2>
+   <p class="sub">GAS = pass · WARN = confirm before building · FAIL = red flag. Evidence is copied from the brief; the fix says what to confirm.</p>
+   <div class="tblwrap"><table><thead><tr><th>#</th><th>Check</th><th>Status</th><th>Evidence from the brief</th><th>Fix / confirm</th></tr></thead>
+   <tbody id="checks"></tbody></table></div>
+  </section>
+
+  <div class="sechead" id="agents"><h2>Multi-agent split</h2><p>Three OpenMinion specialists, disjoint slices; a coordinator merges and verifies 11/11 exactly once.</p></div>
+  <div class="agents" id="agentGrid">
+   <div class="agent"><h3>Prize agent</h3><p class="sub">Rail, amounts, payout terms</p></div>
+   <div class="agent"><h3>Risk agent</h3><p class="sub">Entry fee, KYC timing, eligibility</p></div>
+   <div class="agent"><h3>Submission agent</h3><p class="sub">Deadline, stack, items, channel, judging</p></div>
+  </div>
+  <p class="sub" id="coord" style="margin-top:12px">Run an audit to fill in each agent's slice.</p>
+
+  <div class="sechead" id="examples"><h2>Real examples — click to run</h2><p>Five briefs with known outcomes, audited live by the same engine. No canned results.</p></div>
+  <div class="exgrid" id="exGrid"></div>
+
+  <div class="sechead" id="how"><h2>How it works</h2></div>
+  <div class="steps">
+   <div class="stepc"><div class="n">01</div><h3>Paste the brief</h3><p>The full listing text from DoraHacks, Devpost, a docs page — anywhere. Up to 200 KB.</p></div>
+   <div class="stepc"><div class="n">02</div><h3>Eleven checks run</h3><p>Deterministic rules extract prize rail, amounts, deadline, fee, KYC timing and more, quoting evidence for each.</p></div>
+   <div class="stepc"><div class="n">03</div><h3>Agents explain</h3><p>Three specialist agents narrate their slice from tool output only. The brief itself never enters a model prompt.</p></div>
+   <div class="stepc"><div class="n">04</div><h3>Decide &amp; save</h3><p>GAS, PANTAU or BUNUH with next steps. With a free account the audit is saved to your workspace history.</p></div>
+  </div>
+
+  <section class="card" id="workspace">
+   <div class="step">Workspace</div><h2>My workspace</h2>
+   <p class="sub" id="wsSub">Log in to save audits and reopen them later. Guest audits show in the instance list below.</p>
+   <div class="toolbar"><input id="wsSearch" placeholder="Search saved audits…">
+   <select id="wsVerdict"><option value="">All verdicts</option><option>GAS</option><option>PANTAU</option><option>BUNUH</option></select>
+   <button class="ghost" id="wsRefresh">Refresh</button></div>
+   <div class="tblwrap"><table><thead><tr><th>When</th><th>Brief</th><th>Verdict</th><th>Checks</th><th></th></tr></thead>
+   <tbody id="wsBody"><tr><td colspan="5" style="color:var(--mut)">Nothing here yet.</td></tr></tbody></table></div>
+   <div id="detail" style="margin-top:18px"></div>
+  </section>
+
+  <div class="grid" style="margin-top:16px">
+   <section class="card" style="margin:0"><h2>Recent audits on this instance</h2>
+    <p class="sub">Latest checks run here, guests included (in memory, cleared on restart).</p>
+    <div class="tblwrap"><table><thead><tr><th>When (UTC)</th><th>Brief</th><th>Verdict</th></tr></thead>
+    <tbody id="histBody"><tr><td colspan="3" style="color:var(--mut)">Nothing audited yet.</td></tr></tbody></table></div></section>
+   <section class="card" style="margin:0" id="upstream"><h2>Upstream status</h2>
+    <p class="sub">Recorded 13 Dec 2026 — this service holds no GitHub credential, so this is a dated record, not a live feed.</p>
+    <div class="tblwrap"><table><thead><tr><th>Ref</th><th>State</th><th>Note</th></tr></thead><tbody id="issueBody"></tbody></table></div>
+    <p class="sub" style="margin-top:12px">Source: <a href="https://github.com/dululac-pixel/briefgate-cortensor">github.com/dululac-pixel/briefgate-cortensor</a></p></section>
+  </div>
+
+  <div class="sechead"><h2>Questions</h2></div>
+  <details><summary>Is BriefGate free? Do I need an account?</summary><p>Free, and no account needed to run checks. A free account saves your audits to a workspace history you can search, reopen and export.</p></details>
+  <details><summary>What do GAS, PANTAU and BUNUH mean?</summary><p>GAS = go, no red flag found in the text. PANTAU = watch, confirm the warnings first. BUNUH = kill, a hard red flag such as an entry fee was found.</p></details>
+  <details><summary>Is my brief text stored or sent to a model?</summary><p>Guest audits are not saved beyond the instance's recent list. Saved audits live in your workspace. The deterministic engine reads the text; agents only see tool output, never the raw brief in a prompt.</p></details>
+  <details><summary>Does GAS guarantee the hackathon pays?</summary><p>No. GAS means no red flag was found in this text. Always confirm deadline, payout rail and KYC timing on the official page before building.</p></details>
  </div>
-</div>
-
-<section class="card" id="checksCard" style="display:none"><h2>The eleven checks in detail</h2>
-<p class="sub">GAS = pass · WARN = confirm before building · FAIL = red flag. Each card shows the evidence and the fix.</p>
-<div class="checks" id="checks"></div></section>
-
-<section class="card" id="agents"><h2>Multi-agent split</h2>
-<p class="sub">Three OpenMinion specialist agents each own a disjoint slice of the eleven checks; a coordinator merges them and verifies 11/11 coverage exactly once.</p>
-<div class="agents" id="agentGrid"><div class="agent"><h3>Prize agent</h3><p class="sub">Rail, amounts, payout terms</p></div>
-<div class="agent"><h3>Risk agent</h3><p class="sub">Entry fee, KYC timing, eligibility</p></div>
-<div class="agent"><h3>Submission agent</h3><p class="sub">Deadline, stack, items, channel, judging</p></div></div>
-<p class="sub" id="coord" style="margin-top:12px">Run an audit to fill in each agent's slice.</p></section>
-
-<section id="examples"><h2 style="margin:6px 0 4px">Real examples — click to run</h2>
-<p class="sub">Five briefs with known outcomes, audited live by the same engine. No canned results.</p>
-<div class="exgrid" id="exGrid"></div></section>
-
-<section id="how"><h2 style="margin:6px 0 14px">How it works</h2><div class="steps">
-<div class="step"><div class="n">STEP 1</div><h3>Paste the brief</h3><p>The full listing text from DoraHacks, Devpost, a docs page — anywhere. Up to 200 KB.</p></div>
-<div class="step"><div class="n">STEP 2</div><h3>Eleven checks run</h3><p>Deterministic rules extract prize rail, amounts, deadline, fee, KYC timing and more, quoting evidence for each.</p></div>
-<div class="step"><div class="n">STEP 3</div><h3>Agents explain</h3><p>Three specialist agents narrate their slice from tool output only. The brief itself never enters a model prompt.</p></div>
-<div class="step"><div class="n">STEP 4</div><h3>Decide &amp; save</h3><p>GAS, PANTAU or BUNUH with next steps. With a free account the audit is saved to your workspace history.</p></div>
-</div></section>
-
-<section class="card" id="workspace"><h2>My workspace</h2>
-<p class="sub" id="wsSub">Log in to save audits and reopen them later. Guest audits show in the instance list below.</p>
-<div class="toolbar"><input id="wsSearch" placeholder="Search saved audits…">
-<select id="wsVerdict"><option value="">All verdicts</option><option>GAS</option><option>PANTAU</option><option>BUNUH</option></select>
-<button class="ghost" id="wsRefresh">Refresh</button></div>
-<table><thead><tr><th>When</th><th>Brief</th><th>Verdict</th><th>Checks</th><th></th></tr></thead>
-<tbody id="wsBody"><tr><td colspan="5" style="color:var(--mut)">Nothing here yet.</td></tr></tbody></table>
-<div id="detail" style="margin-top:18px"></div></section>
-
-<div class="grid" style="margin-top:22px">
- <section class="card" style="margin:0"><h2>Recent audits on this instance</h2>
-  <p class="sub">Latest checks run here, guests included (in memory, cleared on restart).</p>
-  <table><thead><tr><th>When (UTC)</th><th>Brief</th><th>Verdict</th></tr></thead>
-  <tbody id="histBody"><tr><td colspan="3" style="color:var(--mut)">Nothing audited yet.</td></tr></tbody></table></section>
- <section class="card" style="margin:0"><h2>Upstream status</h2>
-  <p class="sub">Recorded 13 Dec 2026 — this service holds no GitHub credential, so this is a dated record, not a live feed.</p>
-  <table><thead><tr><th>Ref</th><th>State</th><th>Note</th></tr></thead><tbody id="issueBody"></tbody></table>
-  <p class="sub" style="margin-top:12px">Source: <a href="https://github.com/dululac-pixel/briefgate-cortensor">github.com/dululac-pixel/briefgate-cortensor</a></p></section>
-</div>
-
-<section><h2 style="margin:6px 0 4px">Questions</h2>
-<details><summary>Is BriefGate free? Do I need an account?</summary><p>Free, and no account needed to run checks. A free account saves your audits to a workspace history you can search, reopen and export.</p></details>
-<details><summary>What do GAS, PANTAU and BUNUH mean?</summary><p>GAS = go, no red flag found in the text. PANTAU = watch, confirm the warnings first. BUNUH = kill, a hard red flag such as an entry fee was found.</p></details>
-<details><summary>Is my brief text stored or sent to a model?</summary><p>Guest audits are not saved beyond the instance's recent list. Saved audits live in your workspace. The deterministic engine reads the text; agents only see tool output, never the raw brief in a prompt.</p></details>
-<details><summary>Does GAS guarantee the hackathon pays?</summary><p>No. GAS means no red flag was found in this text. Always confirm deadline, payout rail and KYC timing on the official page before building.</p></details>
-</section>
+ <footer>BriefGate — built for Cortensor Hackathon #5 with the OpenMinion 0.1 Python SDK. Rule-based verdicts with quoted evidence; confirm on the official page before you build.</footer>
 </main>
-<footer><div class="wrap">BriefGate — built for Cortensor Hackathon #5 with the OpenMinion 0.1 Python SDK. Rule-based verdicts with quoted evidence; confirm on the official page before you build.</div></footer>
+</div>
 
 <div class="modal" id="authModal"><div class="sheet">
 <h2 id="authTitle">Create free account</h2><p class="sub">Save audits, reopen history, export reports.</p>
@@ -517,7 +591,8 @@ async function refreshMe(){try{const d=await api("/api/me");me=d.user;}catch(e){
  $("wsSub").textContent=me?("Saved audits for "+me.email+" — click a row to reopen the full detail.")
   :"Log in to save audits and reopen them later. Guest audits show in the instance list below.";
  loadWorkspace();loadStats();}
-async function loadStats(){try{const d=await api("/api/stats");$("statAudits").textContent=d.saved_audits;}catch(e){}}
+async function loadStats(){try{const d=await api("/api/stats");$("statAudits").textContent=d.saved_audits;
+ $("statUsers").textContent=d.users+" free account"+(d.users===1?"":"s")+" on this service";}catch(e){}}
 
 function openAuth(mode){authMode=mode;$("authModal").classList.add("open");syncAuth();}
 function syncAuth(){const s=authMode==="signup";
@@ -582,7 +657,9 @@ function renderAgents(multi){const g=$("agentGrid");g.innerHTML="";
  Object.entries(multi.specialists).forEach(([name,s])=>{const card=el("div","agent");
   card.appendChild(el("h3",null,names[name]||name));
   card.appendChild(el("span","pill "+s.worst_status,LABEL[s.worst_status]));
-  const ul=el("ul");s.checks.forEach(c=>ul.appendChild(el("li",null,c.check.replaceAll("_"," ")+" — "+LABEL[c.status])));
+  const ul=el("ul");s.checks.forEach(c=>{const li=el("li");
+   li.appendChild(el("span",null,c.check.replaceAll("_"," ")));
+   li.appendChild(el("span","pill "+c.status,LABEL[c.status]));ul.appendChild(li);});
   card.appendChild(ul);g.appendChild(card);});
  const c=multi.coordinator;
  $("coord").textContent="Coordinator: "+c.checks_covered+"/11 checks covered · partition complete: "+
@@ -591,9 +668,11 @@ function renderAgents(multi){const g=$("agentGrid");g.innerHTML="";
 function renderResult(d,scroll){lastPayload=d;const a=d.audit;
  $("empty").style.display="none";const v=$("verdict");v.style.display="block";v.className="verdict v-"+a.verdict;
  $("vword").textContent=a.verdict;$("vwhy").textContent=a.why;
- const s=a.check_summary;$("mPass").style.width=(s.pass/11*100)+"%";
+ const s=a.check_summary;
+ $("vfrac").innerHTML=s.pass+'<small> / 11 checks pass</small>';
+ $("mPass").style.width=(s.pass/11*100)+"%";
  $("mWarn").style.width=(s.warn/11*100)+"%";$("mFail").style.width=(s.fail/11*100)+"%";
- $("vscore").textContent=s.pass+" GAS · "+s.warn+" WARN · "+s.fail+" FAIL  (11 checks)";
+ $("vscore").textContent=s.pass+" GAS · "+s.warn+" WARN · "+s.fail+" FAIL";
  const f=$("facts");f.style.display="grid";f.innerHTML="";
  [["Prize rails",a.prize_rails_named.join(", ")||"none named"],["Amounts",a.amounts_named.join(", ")||"none named"],
   ["Deadline",a.deadline_lines[0]||"not found"],["Submission items",a.submission_items_named.join(", ")||"none named"]]
@@ -601,15 +680,16 @@ function renderResult(d,scroll){lastPayload=d;const a=d.audit;
  const w=$("warnings");w.innerHTML="";a.warnings.forEach(x=>w.appendChild(el("div",null,"⚠ "+x)));
  const ns=$("nextSteps");ns.innerHTML="";
  if(d.next_steps&&d.next_steps.length){ns.appendChild(el("b",null,"Next steps"));
-  const ul=el("ul");ul.style.cssText="margin:8px 0 0;padding-left:18px;font-size:14.5px";
+  const ul=el("ul");ul.style.cssText="margin:8px 0 0;padding-left:18px;font-size:14px";
   d.next_steps.forEach(x=>ul.appendChild(el("li",null,x.fix)));ns.appendChild(ul);}
  $("exportBtns").style.display="flex";
- const grid=$("checks");grid.innerHTML="";
- a.checks.forEach(c=>{const card=el("div","check "+c.status);const top=el("div","top");
-  top.appendChild(el("span","name",c.check.replaceAll("_"," ")));
-  top.appendChild(el("span","pill "+c.status,LABEL[c.status]));card.appendChild(top);
-  card.appendChild(el("div","ev",c.evidence||"No evidence in brief."));
-  if(c.fix)card.appendChild(el("div","fix","Fix: "+c.fix));grid.appendChild(card);});
+ const tb=$("checks");tb.innerHTML="";
+ a.checks.forEach((c,i)=>{const tr=el("tr");
+  tr.appendChild(el("td","idx num",String(i+1)));
+  const tdName=el("td");tdName.appendChild(el("span","cname",c.check.replaceAll("_"," ")));tr.appendChild(tdName);
+  const tdPill=el("td");tdPill.appendChild(el("span","pill "+c.status,LABEL[c.status]));tr.appendChild(tdPill);
+  const tdEv=el("td");tdEv.appendChild(el("div","ev",c.evidence||"No evidence in brief."));tr.appendChild(tdEv);
+  tr.appendChild(el("td","fix",c.fix||"—"));tb.appendChild(tr);});
  $("checksCard").style.display="block";renderAgents(d.multi_agent);
  if(scroll&&new URLSearchParams(location.search).get("demo")!=="1")
   $("checksCard").scrollIntoView({behavior:"smooth",block:"start"});}

@@ -54,9 +54,12 @@ specialist/coordinator split (deterministic partition regression-tested;
 ## Web service (usable product UI)
 
 `webapp.py` is a stdlib-only web service around the same deterministic
-logic: paste a brief in the browser, get the GAS / PANTAU / BUNUH verdict,
-all eleven checks with evidence, the 3-specialist + coordinator split,
-an on-instance audit history, and the recorded upstream-issue status.
+logic, with a dashboard UI (sidebar navigation, big-number summary cards,
+the eleven checks as a table with evidence + fix per row): paste a brief
+in the browser, get the GAS / PANTAU / BUNUH verdict, the 3-specialist +
+coordinator split, an on-instance audit history, and the recorded
+upstream-issue status. Hosted live at
+https://briefgate-cortensor-production.up.railway.app/ (Railway).
 
 ```bash
 python3 webapp.py                 # http://127.0.0.1:8000  (PORT env to change)
