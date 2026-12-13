@@ -51,6 +51,24 @@ specialist/coordinator split (deterministic partition regression-tested;
 [BUILDING-BLOCKS-TESTED.md](BUILDING-BLOCKS-TESTED.md) and
 [WHAT-WE-LEARNED.md](WHAT-WE-LEARNED.md).
 
+## Web service (usable product UI)
+
+`webapp.py` is a stdlib-only web service around the same deterministic
+logic: paste a brief in the browser, get the GAS / PANTAU / BUNUH verdict,
+all eleven checks with evidence, the 3-specialist + coordinator split,
+an on-instance audit history, and the recorded upstream-issue status.
+
+```bash
+python3 webapp.py                 # http://127.0.0.1:8000  (PORT env to change)
+python3 smoke_hosted.py http://127.0.0.1:8000
+docker build -t briefgate . && docker run -p 8000:8000 briefgate
+```
+
+Endpoints: `GET /` (UI), `GET /healthz`, `POST /api/audit`
+`{"brief": "...", "title": "..."}`, `GET /api/sample?name=cortensor|full|fee|kyc|nocrypto`,
+`GET /api/history`, `GET /api/issues`. History is in memory per instance.
+See [DEPLOY-HOSTED.md](DEPLOY-HOSTED.md) for hosted deployment.
+
 ## Run
 
 ```bash
@@ -61,7 +79,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python briefgate.py sample-brief.md --json
 .venv/bin/python briefgate.py sample-brief.md --out-dir out/
 .venv/bin/python briefgate.py sample-brief.md --specialists  # 3-specialist split, offline
-.venv/bin/python -m unittest -v                          # 46 tests
+.venv/bin/python -m unittest -v                          # 56 tests (46 audit + 10 web)
 ```
 
 ### Agent layer (real model)

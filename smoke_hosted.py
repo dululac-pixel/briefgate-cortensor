@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Smoke-check a hosted BriefGate instance. Usage: smoke_hosted.py <base-url>"""
+import json
+import sys
+import urllib.request
+
+base = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000").rstrip("/")
+checks = []
+
+
+def get(path):
+    with urllib.request.urlopen(base + path, timeout=20) as r:
+        return r.status, r.read().decode()
+
+
+status, body = get("/healthz")
+checks.append(("healthz ok", status == 200 and json.loads(body)["status"] == "ok"))
+status, body = get("/")
+checks.append(("homepage UI", status == 200 and "Run the 11 checks" in body))
+status, body = get("/api/sample?name=cortensor")
+sample = json.loads(body)["text"]
+checks.append(("sample brief", status == 200 and "COR" in sample))
+req = urllib.request.Request(
+    base + "/api/audit",
+    data=json.dumps({"brief": sample, "title": "smoke"}).encode(),
+    headers={"Content-Type": "application/json"})
+with urllib.request.urlopen(req, timeout=20) as r:
+    data = json.loads(r.read())
+checks.append(("audit GAS", data["audit"]["verdict"] == "GAS"))
+checks.append(("11 checks", len(data["audit"]["checks"]) == 11))
+checks.append(("multi-agent 11/11",
+               data["multi_agent"]["coordinator"]["checks_covered"] == 11))
+status, body = get("/api/history")
+checks.append(("history recorded", len(json.loads(body)["history"]) >= 1))
+
+failed = [name for name, ok in checks if not ok]
+for name, ok in checks:
+    print(("PASS " if ok else "FAIL ") + name)
+print(f"{len(checks) - len(failed)}/{len(checks)} smoke checks passed for {base}")
+sys.exit(1 if failed else 0)
