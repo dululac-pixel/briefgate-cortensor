@@ -54,7 +54,7 @@ Eleven deterministic checks partitioned across three specialist agents
 entry_fee/kyc_timing/eligibility; submission_agent: deadline/
 required_stack/submission_items/submission_channel/judging_criteria)
 plus a coordinator agent that merges slices and verifies 11/11 coverage.
-Partition is disjoint and complete, regression-tested (38 tests total at that pass; 58 now).
+Partition is disjoint and complete, regression-tested (38 tests total at that pass; 63 now).
 A 4-agent run with the echo provider completed (exit 0, four sections) —
 plumbing only: echo does not call tools. A real-model 4-agent run on
 13 Dec 2026 (Groq qwen/qwen3.8-27b, after an ITPM rate-limit stop and
@@ -63,17 +63,17 @@ submission_agent hit "closure judgment unavailable", coordinator hit
 the canned task-conditions reply, exit code still 0
 (MULTI-REAL-20261213.txt). Clean 4-agent narration remains a stated
 limitation in the README. Upstream issue draft covering
-the rough edges above: UPSTREAM-ISSUE-DRAFT.md; items 1/3/5 were posted 13 Dec 2026 and the maintainer replied the same day (see below).
+the rough edges above: UPSTREAM-ISSUE-DRAFT.md; the posted items (#808 comment, #1129, #1130) were posted 13 Dec 2026 and the maintainer replied the same day (see below).
 
 ## Evidence-quality fix (13 Dec 2026, second pass)
 `submission_channel` previously passed on a bare platform name in a
 markdown heading (evidence pointed at the title line). Channel evidence
 now requires a submit/via sentence and headings are never evidence.
-Regression-tested: 38 tests total at that pass, all passing (62 now).
+Regression-tested: 38 tests total at that pass, all passing (63 now).
 
 ## Depth pass 2 (13 Dec 2026, adversarial probe round)
 Six defects found by probing briefs the first pass had not tried, all
-fixed and regression-tested (38 tests total at that pass; 58 now): "all participants must
+fixed and regression-tested (38 tests total at that pass; 63 now): "all participants must
 complete KYC before the hackathon" verdicts WATCH (was GO); a past
 deadline verdicts WATCH and warns (was GO with a warning only);
 deadline without a year warns; "judges will be announced later" no
@@ -97,3 +97,12 @@ turn exits 4. The tool-only injection claim was softened as above.
 63 tests total, all passing (46 audit + 17 web). A clean 4-agent real-model narration and
 the structured-status mapping on a live post-fix run remain unproven;
 no new paid model run was made for this fix.
+
+## Pacing attempt (13 Dec 2026, afternoon WIB)
+`--pacing-seconds` added to `run_multi_agent` (sleep between specialist
+turns; 63/63 tests pass). Paced run: Groq `openai/gpt-oss-20b`,
+`examples/full-brief.md --multi-agent --pacing-seconds 70`. Deterministic
+layer: GO, 11 pass / 0 warn / 0 fail. Multi-agent layer: Groq TPM rate
+limit mid-run, exit 3, stopped without blind retry. Clean 4-agent
+narration remains unproven; single-agent 11-check real run is clean
+(REAL-RUN-11CHECKS-20261213.txt).

@@ -55,3 +55,10 @@ openminion: [act] closure judgment unavailable; turn marked unverified and stopp
 --- coordinator ---
 openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.
 [exit code: 0]
+
+----------------------------------------------------------------
+Addendum 13 Dec 2026 afternoon WIB: paced retry with the new
+--pacing-seconds 70 flag, Groq openai/gpt-oss-20b,
+examples/full-brief.md (deterministic GO, 11 pass / 0 warn / 0 fail).
+Result: Groq TPM rate limit mid-run, multi-agent layer exit 3.
+Stopped, not retried blindly. Clean 4-agent narration still unproven.

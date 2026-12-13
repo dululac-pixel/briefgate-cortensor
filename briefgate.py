@@ -19,7 +19,7 @@ Echo provider works credential-free for plumbing checks (labelled demo);
 it is NOT a real model-backed run.
 """
 from __future__ import annotations
-import argparse, json, re, sys
+import argparse, json, re, sys, time
 from datetime import date, datetime
 from pathlib import Path
 
@@ -580,7 +580,7 @@ def run_agent(brief_text: str, config_path: str):
         return record["text"], [record]
 
 
-def run_multi_agent(brief_text: str, config_path: str):
+def run_multi_agent(brief_text: str, config_path: str, pacing_seconds: float = 0):
     """Three specialist OpenMinion agents + one coordinator agent.
 
     Each specialist gets exactly one read-only tool returning its own
@@ -617,6 +617,10 @@ def run_multi_agent(brief_text: str, config_path: str):
                 session_id=f"briefgate-{agent_name}")
             records.append(record)
             narrations[agent_name] = record["text"]
+        # Free-tier pacing: space model turns out so a 4-agent run does
+        # not burst through per-minute token limits (observed 13 Dec 2026).
+        if pacing_seconds > 0:
+            time.sleep(pacing_seconds)
 
     @tool(min_scope="READ_ONLY", idempotent=True)
     def merged_audit() -> str:
@@ -670,6 +674,9 @@ def main(argv=None):
     ap.add_argument("--multi-agent", action="store_true",
                     help="run 3 specialist OpenMinion agents + coordinator")
     ap.add_argument("--config", default=".openminion/agents.json")
+    ap.add_argument("--pacing-seconds", type=float, default=0,
+                    help="sleep between multi-agent model turns "
+                         "(free-tier rate-limit pacing)")
     ap.add_argument("--out-dir", help="write facts.json + report.md here "
                     "(explicit flag = your approval to write)")
     a = ap.parse_args(argv)
@@ -706,7 +713,8 @@ def main(argv=None):
             return 3
     if a.multi_agent:
         try:
-            narration, records = run_multi_agent(text, a.config)
+            narration, records = run_multi_agent(
+                text, a.config, pacing_seconds=a.pacing_seconds)
             print("\n--- OpenMinion multi-agent ---\n" + narration)
             # Non-zero when any turn failed / is waiting / is unverified:
             # exit 0 must never claim a partial run succeeded.

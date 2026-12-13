@@ -101,7 +101,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/openminion setup --list-providers              # no network
 .venv/bin/openminion setup --provider cortensor-portal   # or groq / openrouter / ollama
 .venv/bin/python briefgate.py sample-brief.md --agent
-.venv/bin/python briefgate.py sample-brief.md --multi-agent  # 3 specialists + coordinator
+.venv/bin/python briefgate.py sample-brief.md --multi-agent --pacing-seconds 70  # 3 specialists + coordinator, paced for free-tier limits
 ```
 
 Credentials come from the provider's environment variable (e.g.
@@ -176,7 +176,12 @@ Checks (11): 11 pass, 0 warn, 0 fail
   waiting, or unverified. The deterministic
   specialist split is fully tested offline and the single-agent
   real-model run is recorded cleanly; a clean 4-agent narration still
-  needs a retry outside free-tier rate limits.
+  needs a retry outside free-tier rate limits. A further paced attempt
+  on 13 Dec 2026 (Groq `openai/gpt-oss-20b`, `--pacing-seconds 70`,
+  `examples/full-brief.md`, 11 pass) still hit the Groq TPM rate limit
+  mid-run and exited 3; it was stopped, not retried blindly. The
+  single-agent 11-check real run is recorded in
+  `REAL-RUN-11CHECKS-20261213.txt` (GO, 11 pass, exit 0).
 - `--out-dir` overwrites `facts.json`/`report.md` in that directory.
 - Input is capped at 200 KB; the deterministic tool audits the full
   supplied text and the model only narrates its output.

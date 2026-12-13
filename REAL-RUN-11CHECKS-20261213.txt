@@ -1,0 +1,41 @@
+BriefGate real model-backed run — 13 Dec 2026 (11 checks version)
+Provider: Groq (free tier)  Model: qwen/qwen3.8-27b
+Runtime: OpenMinion 0.1.26, Python 3.12
+Command: python briefgate.py examples/full-brief.md --agent
+Note: requests paced to respect Groq free-tier ITPM (7000/min); earlier
+attempts hit 429 and were stopped, not retried blindly.
+----------------------------------------------------------------
+VERDICT: GO — crypto prize named, no entry fee found; KYC only at payout/distribution
+Prize rails: COR
+Amounts: $1,150
+Deadline: Submission deadline: December 18, 2026 (Pacific Time)
+Entry fee patterns: none (negated: ['entry fee']; free stated: True)
+KYC at payout: True | KYC upfront: False
+Submission items: public repository, README, demo video, pull request
+Checks (11): 11 pass, 0 warn, 0 fail
+  [pass] prize_rail: Prizes paid in $COR equivalent, total pool $1,150, 100% liquid upfront.
+  [pass] prize_amounts: Prizes paid in $COR equivalent, total pool $1,150, 100% liquid upfront.
+  [pass] payout_terms: Prizes paid in $COR equivalent, total pool $1,150, 100% liquid upfront.
+  [pass] entry_fee: No entry fee.
+  [pass] kyc_timing: Identity checks only for prize distribution.
+  [pass] eligibility: Open to all builders.
+  [pass] deadline: Submission deadline: December 18, 2026 (Pacific Time)
+  [pass] required_stack: Build with the OpenMinion Python SDK.
+  [pass] submission_items: public repository, README, demo video, pull request
+  [pass] submission_channel: Submit a PR linking a public source repository, README and demo video.
+  [pass] judging_criteria: Judging criteria: innovation, technical quality and market fit.
+
+--- OpenMinion agent ---
+openminion: ## Verdict: **GO**
+
+No red flags — every check passed, and there are no warnings.
+
+### Key facts
+- **Deadline:** Submissions close **December 18, 2026 (Pacific Time)**
+- **Prize rail:** Crypto prize paid in **$COR equivalent**, total pool **$1,150**, **100% liquid upfront**
+- **Entry fee:** **None** — "No entry fee."
+- **KYC timing:** "Identity checks only for prize distribution." Nothing required to enter or build; verification happens only at payout.
+
+--- turn outcomes (structured) ---
+agent: done (status='completed')
+[exit code: 0]
