@@ -293,19 +293,19 @@ def report_markdown(title: str, payload: dict) -> str:
 PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BriefGate — check a hackathon brief before you build</title>
-<meta name="description" content="Paste a hackathon brief. Eleven deterministic checks, three specialist agents, one verdict: GAS, PANTAU or BUNUH. Free account, saved history.">
+<title>BriefGate — Hackathon brief checks</title>
+<meta name="description" content="Check a hackathon brief in seconds. 11 checks, quoted evidence, one clear verdict.">
 <style>
 :root{--ink:#17171c;--mut:#6b6f76;--faint:#9a9ea6;--line:#e6e6ea;--bg:#fafafa;--card:#fff;
 --gas:#0a7d4f;--gasbg:#e7f6ee;--warn:#96600a;--warnbg:#fdf3dc;--fail:#c02b1d;--failbg:#fdecea;
 --acc:#4f46e5;--acc2:#4338ca;--side:#101014;--side2:#1a1a21;--sidetx:#c9c9d1;--radius:12px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 .num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 /* ---------- app shell ---------- */
 .shell{display:flex;min-height:100vh}
-aside{width:248px;flex:0 0 248px;background:var(--side);color:var(--sidetx);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 14px}
+aside{width:232px;flex:0 0 232px;background:var(--side);color:var(--sidetx);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 14px}
 .logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:17px;letter-spacing:-.01em;padding:2px 8px 16px}
 .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#22c55e);display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff}
 .logo small{display:block;font-size:11px;font-weight:500;color:#8b8b96;letter-spacing:.02em}
@@ -329,21 +329,21 @@ main{flex:1;min-width:0}
 .tbtn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
 .tbtn.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
 .tbtn:hover{border-color:#c9c9d1}.tbtn.primary:hover{background:var(--acc2)}
-.wrap{max-width:1180px;margin:0 auto;padding:30px 32px 70px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 36px 72px}
 /* ---------- hero / KPI ---------- */
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--acc)}
-h1{font-size:34px;line-height:1.15;letter-spacing:-.025em;margin:8px 0 10px;max-width:720px}
-.lede{color:var(--mut);font-size:16px;max-width:760px;margin:0}
+h1{font-size:30px;line-height:1.18;letter-spacing:-.028em;margin:6px 0 8px;max-width:680px;font-weight:700}
+.lede{color:var(--mut);font-size:15px;max-width:680px;margin:0}
 .lede b{color:var(--ink)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0 22px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
-.kpi .v{font-size:40px;font-weight:750;line-height:1.05}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:24px 0 20px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kpi{padding:18px 20px;border-right:1px solid var(--line)}.kpi:last-child{border-right:0}
+.kpi .v{font-size:36px;font-weight:700;line-height:1.05;letter-spacing:-.03em}
 .kpi .v small{font-size:20px;color:var(--faint);font-weight:650}
 .kpi .l{color:var(--mut);font-size:13px;margin-top:5px}
 .kpi .d{font-size:12.5px;margin-top:8px;color:var(--gas);font-weight:600}
 /* ---------- cards / audit ---------- */
 .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 1px 2px rgba(16,16,20,.04)}
 .card h2{margin:0 0 4px;font-size:16.5px;letter-spacing:-.01em}
 .card .step{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .sub{color:var(--mut);font-size:13.5px;margin:0 0 14px}
@@ -377,8 +377,8 @@ section{margin-top:16px}
 /* ---------- tables ---------- */
 .tblwrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
-th{text-align:left;color:var(--faint);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:11px 12px;border-bottom:1px solid #efeff2;vertical-align:top}
+th{text-align:left;color:var(--faint);font-size:10.5px;background:#fcfcfd;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #efeff2;vertical-align:top}
 tbody tr:last-child td{border-bottom:0}
 tbody tr:hover td{background:#fafaff}
 td .cname{font-weight:650;text-transform:capitalize;white-space:nowrap}
@@ -425,7 +425,7 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
 </style></head><body>
 <div class="shell">
 <aside>
- <div class="logo"><span class="mark">B</span><span>BriefGate<small>Hackathon brief auditor</small></span></div>
+ <div class="logo"><span class="mark">B</span><span>BriefGate<small>Brief checks</small></span></div>
  <div class="navlabel">Audit</div>
  <nav>
   <a href="#top" class="on"><span class="ic">◈</span>Overview</a>
@@ -441,7 +441,7 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
   <a href="#upstream"><span class="ic">↗</span>Upstream status</a>
  </nav>
  <div class="sidefoot">
-  <div class="live"><span class="dot"></span>Service live · deterministic engine</div>
+  <div class="live"><span class="dot"></span>Live</div>
   <div class="who" id="who"></div>
   <button class="sbtn" id="loginBtn">Log in</button>
   <button class="sbtn primary" id="signupBtn">Create free account</button>
@@ -450,23 +450,23 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
 </aside>
 <main id="top">
  <div class="topbar"><span class="crumb">BriefGate&nbsp;/&nbsp;<b>Overview</b></span><span class="sp"></span>
-  <button class="tbtn" id="heroSample">Try the Cortensor sample</button>
-  <button class="tbtn primary" onclick="document.getElementById('check').scrollIntoView({behavior:'smooth'})">Check a brief — free</button></div>
+  <button class="tbtn" id="heroSample">Try sample</button>
+  <button class="tbtn primary" onclick="document.getElementById('check').scrollIntoView({behavior:'smooth'})">Check a brief</button></div>
  <div class="wrap">
   <div class="eyebrow">Cortensor Hackathon #5 · OpenMinion agents</div>
-  <h1>Don't build for weeks on a brief that was never going to pay.</h1>
-  <p class="lede">Paste any hackathon brief. BriefGate runs <b>eleven deterministic checks</b> — prize rail, amounts, payout terms, entry fee, KYC timing, eligibility, deadline, required stack, submission items, channel, judging criteria — with three specialist agents, and gives one verdict: <b>GAS</b> go, <b>PANTAU</b> watch, <b>BUNUH</b> kill. Every check quotes its evidence from your text.</p>
+  <h1>Know if a brief is worth building on.</h1>
+  <p class="lede">Paste a brief. Get <b>11 checks</b> with quoted evidence and one verdict — <b>Go</b>, <b>Watch</b>, or <b>Kill</b>.</p>
 
   <div class="kpis">
-   <div class="kpi"><div class="v num">11</div><div class="l">Deterministic checks per brief</div><div class="d">Evidence quoted, never invented</div></div>
-   <div class="kpi"><div class="v num">3<small> + 1</small></div><div class="l">Specialist agents + coordinator</div><div class="d">11/11 coverage verified</div></div>
-   <div class="kpi"><div class="v num" id="statAudits">–</div><div class="l">Saved audits on this service</div><div class="d" id="statUsers">Free accounts, saved history</div></div>
-   <div class="kpi"><div class="v num">0</div><div class="l">Entry fee, ever</div><div class="d">Guests can audit without an account</div></div>
+   <div class="kpi"><div class="v num">11</div><div class="l">Checks per brief</div><div class="d">Evidence quoted verbatim</div></div>
+   <div class="kpi"><div class="v num">3<small> + 1</small></div><div class="l">Agents + coordinator</div><div class="d">Full 11/11 coverage</div></div>
+   <div class="kpi"><div class="v num" id="statAudits">–</div><div class="l">Audits saved</div><div class="d" id="statUsers">Free account, saved history</div></div>
+   <div class="kpi"><div class="v num">0</div><div class="l">Entry fee</div><div class="d">No account needed to start</div></div>
   </div>
 
   <div class="grid" id="check">
    <div class="card"><div class="step">Step 1</div><h2>Paste the brief</h2>
-    <p class="sub">Copy the full listing text — prizes, deadline, rules, submission requirements. Works as guest; log in to save it to your workspace.</p>
+    <p class="sub">Full listing text: prizes, deadline, rules, submission terms.</p>
     <label for="title">Title (optional)</label><input id="title" placeholder="e.g. Cortensor Hackathon #5">
     <label for="brief">Hackathon brief</label><textarea id="brief" placeholder="Paste the brief here…"></textarea>
     <div class="samples" id="samples"></div>
@@ -474,8 +474,8 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
     <div class="err" id="err"></div><div class="ok" id="savedOk"></div>
    </div>
    <div class="card"><div class="step">Step 2</div><h2>Verdict &amp; next steps</h2>
-    <p class="sub">Evidence is quoted from the brief you pasted — nothing is invented. Deterministic code decides; agents explain tool output only.</p>
-    <div class="empty" id="empty">No audit yet.<br>Load a real example below or paste your own brief, then run the checks.</div>
+    <p class="sub">Quoted from your brief. Nothing invented.</p>
+    <div class="empty" id="empty">No result yet.<br>Load an example or paste a brief.</div>
     <div class="verdict" id="verdict"><div class="row"><div class="v" id="vword"></div><div class="frac num" id="vfrac"></div></div>
      <div id="vwhy" style="margin-top:8px;font-size:14.5px"></div>
      <div class="meter"><i class="m-pass" id="mPass"></i><i class="m-warn" id="mWarn"></i><i class="m-fail" id="mFail"></i></div>
@@ -491,12 +491,12 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
 
   <section class="card" id="checksCard" style="display:none">
    <div class="step">Detail</div><h2>The eleven checks</h2>
-   <p class="sub">GAS = pass · WARN = confirm before building · FAIL = red flag. Evidence is copied from the brief; the fix says what to confirm.</p>
+   <p class="sub">Pass, warn, or fail — with the exact line from the brief and what to confirm.</p>
    <div class="tblwrap"><table><thead><tr><th>#</th><th>Check</th><th>Status</th><th>Evidence from the brief</th><th>Fix / confirm</th></tr></thead>
    <tbody id="checks"></tbody></table></div>
   </section>
 
-  <div class="sechead" id="agents"><h2>Multi-agent split</h2><p>Three OpenMinion specialists, disjoint slices; a coordinator merges and verifies 11/11 exactly once.</p></div>
+  <div class="sechead" id="agents"><h2>Multi-agent split</h2><p>Three specialists. One coordinator. 11/11, no overlap.</p></div>
   <div class="agents" id="agentGrid">
    <div class="agent"><h3>Prize agent</h3><p class="sub">Rail, amounts, payout terms</p></div>
    <div class="agent"><h3>Risk agent</h3><p class="sub">Entry fee, KYC timing, eligibility</p></div>
@@ -504,22 +504,22 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
   </div>
   <p class="sub" id="coord" style="margin-top:12px">Run an audit to fill in each agent's slice.</p>
 
-  <div class="sechead" id="examples"><h2>Real examples — click to run</h2><p>Five briefs with known outcomes, audited live by the same engine. No canned results.</p></div>
+  <div class="sechead" id="examples"><h2>Examples</h2><p>Five briefs, run live. No canned results.</p></div>
   <div class="exgrid" id="exGrid"></div>
 
   <div class="sechead" id="how"><h2>How it works</h2></div>
   <div class="steps">
-   <div class="stepc"><div class="n">01</div><h3>Paste the brief</h3><p>The full listing text from DoraHacks, Devpost, a docs page — anywhere. Up to 200 KB.</p></div>
-   <div class="stepc"><div class="n">02</div><h3>Eleven checks run</h3><p>Deterministic rules extract prize rail, amounts, deadline, fee, KYC timing and more, quoting evidence for each.</p></div>
-   <div class="stepc"><div class="n">03</div><h3>Agents explain</h3><p>Three specialist agents narrate their slice from tool output only. The brief itself never enters a model prompt.</p></div>
-   <div class="stepc"><div class="n">04</div><h3>Decide &amp; save</h3><p>GAS, PANTAU or BUNUH with next steps. With a free account the audit is saved to your workspace history.</p></div>
+   <div class="stepc"><div class="n">01</div><h3>Paste the brief</h3><p>From DoraHacks, Devpost, or docs. Up to 200 KB.</p></div>
+   <div class="stepc"><div class="n">02</div><h3>Eleven checks run</h3><p>Prize, deadline, fees, KYC, terms — each with evidence.</p></div>
+   <div class="stepc"><div class="n">03</div><h3>Agents explain</h3><p>Agents explain tool output. Your brief never enters a prompt.</p></div>
+   <div class="stepc"><div class="n">04</div><h3>Decide &amp; save</h3><p>Go, Watch, or Kill — saved to your workspace.</p></div>
   </div>
 
   <section class="card" id="workspace">
    <div class="step">Workspace</div><h2>My workspace</h2>
-   <p class="sub" id="wsSub">Log in to save audits and reopen them later. Guest audits show in the instance list below.</p>
+   <p class="sub" id="wsSub">Saved audits, searchable and exportable.</p>
    <div class="toolbar"><input id="wsSearch" placeholder="Search saved audits…">
-   <select id="wsVerdict"><option value="">All verdicts</option><option>GAS</option><option>PANTAU</option><option>BUNUH</option></select>
+   <select id="wsVerdict"><option value="">All verdicts</option><option value="GAS">Go</option><option value="PANTAU">Watch</option><option value="BUNUH">Kill</option></select>
    <button class="ghost" id="wsRefresh">Refresh</button></div>
    <div class="tblwrap"><table><thead><tr><th>When</th><th>Brief</th><th>Verdict</th><th>Checks</th><th></th></tr></thead>
    <tbody id="wsBody"><tr><td colspan="5" style="color:var(--mut)">Nothing here yet.</td></tr></tbody></table></div>
@@ -528,27 +528,27 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
 
   <div class="grid" style="margin-top:16px">
    <section class="card" style="margin:0"><h2>Recent audits on this instance</h2>
-    <p class="sub">Latest checks run here, guests included (in memory, cleared on restart).</p>
+    <p class="sub">Latest checks on this instance.</p>
     <div class="tblwrap"><table><thead><tr><th>When (UTC)</th><th>Brief</th><th>Verdict</th></tr></thead>
     <tbody id="histBody"><tr><td colspan="3" style="color:var(--mut)">Nothing audited yet.</td></tr></tbody></table></div></section>
    <section class="card" style="margin:0" id="upstream"><h2>Upstream status</h2>
-    <p class="sub">Recorded 13 Dec 2026 — this service holds no GitHub credential, so this is a dated record, not a live feed.</p>
+    <p class="sub">Recorded 13 Dec 2026. Dated record, not a live feed.</p>
     <div class="tblwrap"><table><thead><tr><th>Ref</th><th>State</th><th>Note</th></tr></thead><tbody id="issueBody"></tbody></table></div>
     <p class="sub" style="margin-top:12px">Source: <a href="https://github.com/dululac-pixel/briefgate-cortensor">github.com/dululac-pixel/briefgate-cortensor</a></p></section>
   </div>
 
   <div class="sechead"><h2>Questions</h2></div>
-  <details><summary>Is BriefGate free? Do I need an account?</summary><p>Free, and no account needed to run checks. A free account saves your audits to a workspace history you can search, reopen and export.</p></details>
-  <details><summary>What do GAS, PANTAU and BUNUH mean?</summary><p>GAS = go, no red flag found in the text. PANTAU = watch, confirm the warnings first. BUNUH = kill, a hard red flag such as an entry fee was found.</p></details>
-  <details><summary>Is my brief text stored or sent to a model?</summary><p>Guest audits are not saved beyond the instance's recent list. Saved audits live in your workspace. The deterministic engine reads the text; agents only see tool output, never the raw brief in a prompt.</p></details>
-  <details><summary>Does GAS guarantee the hackathon pays?</summary><p>No. GAS means no red flag was found in this text. Always confirm deadline, payout rail and KYC timing on the official page before building.</p></details>
+  <details><summary>Is it free?</summary><p>Yes. No account needed to check. An account saves history.</p></details>
+  <details><summary>What do the verdicts mean?</summary><p>Go: no red flag found. Watch: confirm warnings first. Kill: hard red flag, e.g. an entry fee.</p></details>
+  <details><summary>Is my brief stored?</summary><p>Guest checks aren't saved. Saved audits stay in your workspace. Agents never see the raw brief.</p></details>
+  <details><summary>Does Go guarantee payment?</summary><p>No. It means no red flag in this text. Confirm on the official page.</p></details>
  </div>
- <footer>BriefGate — built for Cortensor Hackathon #5 with the OpenMinion 0.1 Python SDK. Rule-based verdicts with quoted evidence; confirm on the official page before you build.</footer>
+ <footer>BriefGate · Cortensor Hackathon #5 · OpenMinion SDK. Confirm terms on the official page.</footer>
 </main>
 </div>
 
 <div class="modal" id="authModal"><div class="sheet">
-<h2 id="authTitle">Create free account</h2><p class="sub">Save audits, reopen history, export reports.</p>
+<h2 id="authTitle">Create free account</h2><p class="sub">Save history. Export reports.</p>
 <div class="tabs"><button id="tabSignup" class="on">Sign up</button><button id="tabLogin">Log in</button></div>
 <label for="authName" id="nameLabel">Name</label><input id="authName" autocomplete="name" placeholder="Your name">
 <label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
@@ -560,7 +560,7 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
 
 <script>
 const $=id=>document.getElementById(id);
-const LABEL={pass:"GAS ✓",warn:"WARN",fail:"FAIL"};
+const LABEL={pass:"Pass",warn:"Warn",fail:"Fail"};const VWORD={GAS:"Go",PANTAU:"Watch",BUNUH:"Kill"};
 let me=null,lastPayload=null,authMode="signup";
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 async function api(path,opts){const r=await fetch(path,opts);const d=await r.json().catch(()=>({}));
@@ -574,7 +574,7 @@ const SAMPLES=[["cortensor","Cortensor Hackathon #5","GAS","Real sample from the
 SAMPLES.forEach(([k,label,verdict,desc])=>{
  const b=el("button","chip","Load: "+label);b.onclick=()=>loadSample(k,false);$("samples").appendChild(b);
  const card=el("button","ex");card.appendChild(el("h3",null,label));
- card.appendChild(el("span","pill "+verdict,"Expect "+verdict));
+ card.appendChild(el("span","pill "+verdict,"Expect "+({GAS:"Go",PANTAU:"Watch",BUNUH:"Kill"}[verdict])));
  card.appendChild(el("p",null,desc));card.onclick=()=>loadSample(k,true);$("exGrid").appendChild(card);});
 async function loadSample(k,run){const d=await api("/api/sample?name="+k);
  $("brief").value=d.text;$("title").value=d.title;hideErr();
@@ -589,7 +589,7 @@ async function refreshMe(){try{const d=await api("/api/me");me=d.user;}catch(e){
  $("loginBtn").style.display=me?"none":"";$("signupBtn").style.display=me?"none":"";
  $("logoutBtn").style.display=me?"":"none";
  $("wsSub").textContent=me?("Saved audits for "+me.email+" — click a row to reopen the full detail.")
-  :"Log in to save audits and reopen them later. Guest audits show in the instance list below.";
+  :"Saved audits, searchable and exportable.";
  loadWorkspace();loadStats();}
 async function loadStats(){try{const d=await api("/api/stats");$("statAudits").textContent=d.saved_audits;
  $("statUsers").textContent=d.users+" free account"+(d.users===1?"":"s")+" on this service";}catch(e){}}
@@ -621,8 +621,8 @@ async function loadWorkspace(){const tb=$("wsBody");tb.innerHTML="";
  if(!d.audits.length){tb.innerHTML='<tr><td colspan="5" style="color:var(--mut)">No saved audits yet — run a check above.</td></tr>';return;}
  d.audits.forEach(h=>{const tr=el("tr","clickable");
   tr.appendChild(el("td",null,h.at));tr.appendChild(el("td",null,h.title));
-  const td=el("td");td.appendChild(el("span","pill "+h.verdict,h.verdict));tr.appendChild(td);
-  tr.appendChild(el("td",null,h.summary.pass+" GAS · "+h.summary.warn+" WARN · "+h.summary.fail+" FAIL"));
+  const td=el("td");td.appendChild(el("span","pill "+h.verdict,VWORD[h.verdict]||h.verdict));tr.appendChild(td);
+  tr.appendChild(el("td",null,h.summary.pass+" pass · "+h.summary.warn+" warn · "+h.summary.fail+" fail"));
   const td2=el("td");const del=el("button","ghost danger","Delete");
   del.onclick=async ev=>{ev.stopPropagation();await api("/api/audits/"+h.id,{method:"DELETE"});
    $("detail").innerHTML="";loadWorkspace();loadStats();};
@@ -633,7 +633,7 @@ let searchTimer;$("wsSearch").oninput=()=>{clearTimeout(searchTimer);searchTimer
 
 async function showDetail(id){const d=await api("/api/audits/"+id);const box=$("detail");box.innerHTML="";
  box.appendChild(el("h3",null,"Saved audit — "+d.title));
- const p=el("p","sub",d.at+" · verdict "+d.result.audit.verdict+" — "+d.result.audit.why);box.appendChild(p);
+ const p=el("p","sub",d.at+" · "+(VWORD[d.result.audit.verdict]||d.result.audit.verdict)+" — "+d.result.audit.why);box.appendChild(p);
  renderResult(d.result,false);
  box.appendChild(el("label",null,"Original brief text"));
  const pre=el("div","detailBrief",d.brief);box.appendChild(pre);
@@ -646,7 +646,7 @@ async function loadHistory(){const d=await api("/api/history");const tb=$("histB
  if(!d.history.length){tb.innerHTML='<tr><td colspan="3" style="color:var(--mut)">Nothing audited yet.</td></tr>';return;}
  d.history.slice(0,12).forEach(h=>{const tr=el("tr");
   tr.appendChild(el("td",null,h.at));tr.appendChild(el("td",null,h.title));
-  const td=el("td");td.appendChild(el("span","pill "+h.verdict,h.verdict));tr.appendChild(td);
+  const td=el("td");td.appendChild(el("span","pill "+h.verdict,VWORD[h.verdict]||h.verdict));tr.appendChild(td);
   tb.appendChild(tr);});}
 async function loadIssues(){const d=await api("/api/issues");const tb=$("issueBody");
  d.issues.forEach(i=>{const tr=el("tr");[i.ref,i.state,i.note].forEach(t=>tr.appendChild(el("td",null,t)));tb.appendChild(tr);});}
@@ -663,16 +663,16 @@ function renderAgents(multi){const g=$("agentGrid");g.innerHTML="";
   card.appendChild(ul);g.appendChild(card);});
  const c=multi.coordinator;
  $("coord").textContent="Coordinator: "+c.checks_covered+"/11 checks covered · partition complete: "+
-  (c.partition_complete?"yes":"NO")+" · "+c.check_summary.pass+" GAS, "+c.check_summary.warn+" WARN, "+c.check_summary.fail+" FAIL.";}
+  (c.partition_complete?"yes":"NO")+" · "+c.check_summary.pass+" pass, "+c.check_summary.warn+" warn, "+c.check_summary.fail+" fail.";}
 
 function renderResult(d,scroll){lastPayload=d;const a=d.audit;
  $("empty").style.display="none";const v=$("verdict");v.style.display="block";v.className="verdict v-"+a.verdict;
- $("vword").textContent=a.verdict;$("vwhy").textContent=a.why;
+ $("vword").textContent=VWORD[a.verdict]||a.verdict;$("vwhy").textContent=a.why;
  const s=a.check_summary;
  $("vfrac").innerHTML=s.pass+'<small> / 11 checks pass</small>';
  $("mPass").style.width=(s.pass/11*100)+"%";
  $("mWarn").style.width=(s.warn/11*100)+"%";$("mFail").style.width=(s.fail/11*100)+"%";
- $("vscore").textContent=s.pass+" GAS · "+s.warn+" WARN · "+s.fail+" FAIL";
+ $("vscore").textContent=s.pass+" pass · "+s.warn+" warn · "+s.fail+" fail";
  const f=$("facts");f.style.display="grid";f.innerHTML="";
  [["Prize rails",a.prize_rails_named.join(", ")||"none named"],["Amounts",a.amounts_named.join(", ")||"none named"],
   ["Deadline",a.deadline_lines[0]||"not found"],["Submission items",a.submission_items_named.join(", ")||"none named"]]
