@@ -16,7 +16,8 @@ sys.path.insert(0, str(HERE))
 from briefgate import audit_brief, render, render_specialists, specialist_audit
 
 W, H = 1280, 720
-BG, FG, ACCENT, WARN, FAIL = (16, 20, 28), (232, 236, 242), (94, 200, 160), (240, 190, 90), (240, 110, 110)
+BG, FG, ACCENT, WARN, FAIL = (5, 6, 15), (232, 236, 242), (0, 255, 157), (255, 214, 10), (255, 56, 96)
+CYAN, MAG = (0, 240, 255), (255, 46, 166)
 SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 
@@ -24,7 +25,9 @@ MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 def slide(title: str, body: str, path: Path) -> None:
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, W, 10], fill=ACCENT)
+    for x in range(W):
+        c = tuple(int(CYAN[i] + (MAG[i] - CYAN[i]) * x / W) for i in range(3))
+        d.line([(x, 0), (x, 10)], fill=c)
     d.text((48, 36), title, font=ImageFont.truetype(SANS, 40), fill=FG)
     y = 116
     font = ImageFont.truetype(MONO, 21)

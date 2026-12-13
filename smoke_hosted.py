@@ -18,7 +18,7 @@ def get(path, cookie=""):
 status, body = get("/healthz")
 checks.append(("healthz ok", status == 200 and json.loads(body)["status"] == "ok"))
 status, body = get("/")
-checks.append(("homepage UI", status == 200 and "Run the 11 checks" in body))
+checks.append(("homepage UI", status == 200 and "Run the scan" in body))
 status, body = get("/api/sample?name=sample")
 sample = json.loads(body)["text"]
 checks.append(("sample brief", status == 200 and "COR" in sample))

@@ -354,7 +354,7 @@ aside{width:224px;flex:0 0 224px;background:var(--side);backdrop-filter:blur(14p
 .logo .mark{width:28px;height:28px;display:grid;place-items:center;font-size:14px;font-weight:800;color:#05060f;background:linear-gradient(135deg,var(--acc),var(--acc2));clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,0 100%);box-shadow:0 0 18px rgba(0,240,255,.55)}
 .logo small{display:block;font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
 .navlabel{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#54677f;padding:18px 8px 6px}
-aside nav a{display:flex;align-items:center;gap:9px;color:var(--sidetx);padding:7px 9px;border-radius:9px;font-size:13.5px;border:1px solid transparent;transition:.18s}
+aside nav a{white-space:nowrap;display:flex;align-items:center;gap:9px;color:var(--sidetx);padding:7px 9px;border-radius:9px;font-size:13.5px;border:1px solid transparent;transition:.18s}
 aside nav a:hover{background:var(--side2);color:#fff;text-decoration:none;border-color:var(--line)}
 aside nav a.on{background:linear-gradient(90deg,rgba(0,240,255,.16),rgba(255,46,166,.10));color:#fff;border-color:rgba(0,240,255,.35);box-shadow:inset 2px 0 0 var(--acc),0 0 16px rgba(0,240,255,.12)}
 aside nav a .ic{width:15px;text-align:center;color:var(--acc);font-size:12px}
@@ -561,7 +561,7 @@ footer{color:var(--faint);font-size:13px;padding:26px 34px 44px;border-top:1px s
   </div>
   <p class="sub" id="coord" style="margin-top:12px">Run an audit to fill in each agent's slice.</p>
 
-  <div class="sechead" id="examples"><h2>Examples</h2><p>Five real briefs, scanned live. No canned results.</p></div>
+  <div class="sechead" id="examples"><h2>Examples</h2><p>Five briefs, scanned live. One real, four red-flag patterns.</p></div>
   <div class="exgrid" id="exGrid"></div>
 
   <div class="sechead" id="how"><h2>How it works</h2></div>

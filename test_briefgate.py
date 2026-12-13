@@ -13,7 +13,7 @@ FEE = "Great hackathon. Prize 1000 USDT. Entry fee $50. Submission deadline: Jan
 
 
 class TestBriefGate(unittest.TestCase):
-    def test_cortensor_gas_kyc_at_payout(self):
+    def test_cortensor_go_kyc_at_payout(self):
         r = audit_brief(COR)
         self.assertEqual(r["verdict"], "GO")
         self.assertEqual(r["prize_rails_named"], ["COR"])  # no $COR/COR dup
@@ -21,7 +21,7 @@ class TestBriefGate(unittest.TestCase):
         self.assertFalse(r["kyc_upfront_patterns"])
         self.assertFalse(r["entry_fee_patterns"])
 
-    def test_fee_is_bunuh(self):
+    def test_fee_is_kill(self):
         self.assertEqual(audit_brief(FEE)["verdict"], "KILL")
         # Negation that does not modify the fee is still a fee.
         for text in ["Prize 1000 USDT. Entry fee $50 is not refundable.",
@@ -31,7 +31,7 @@ class TestBriefGate(unittest.TestCase):
                      "Prize 1000 USDT. A $50 deposit is required to participate."]:
             self.assertEqual(audit_brief(text)["verdict"], "KILL", text)
 
-    def test_no_crypto_is_pantau(self):
+    def test_no_crypto_is_watch(self):
         self.assertEqual(audit_brief("Prize: a t-shirt. Deadline soon.")["verdict"], "WATCH")
 
     def test_substring_false_positives(self):
@@ -48,7 +48,7 @@ class TestBriefGate(unittest.TestCase):
         r = audit_brief("Prize: game tokens and points. Deadline Jan 1.")
         self.assertEqual(r["verdict"], "WATCH")
 
-    def test_negated_fee_not_bunuh(self):
+    def test_negated_fee_not_kill(self):
         for text in ["Prize 1000 USDT. No entry fee. Deadline Jan 1.",
                      "Prize 1000 USDT. Entry fee waived for all. Deadline Jan 1.",
                      "Prize 1000 USDT. You do not pay anything to enter."]:
@@ -71,7 +71,7 @@ class TestBriefGate(unittest.TestCase):
             self.assertFalse(r["kyc_upfront_patterns"], text)
             self.assertEqual(r["verdict"], "GO", text)
 
-    def test_fiat_only_pantau(self):
+    def test_fiat_only_watch(self):
         r = audit_brief("Prize $500 USD by bank transfer. Deadline Jan 1. Public repo, demo video.")
         self.assertEqual(r["verdict"], "WATCH")
 
@@ -225,7 +225,7 @@ class TestSpecialists(unittest.TestCase):
 
 
 class TestAdversarialVariants(unittest.TestCase):
-    def test_fee_variants_bunuh(self):
+    def test_fee_variants_kill(self):
         for text in ["Prize 1000 USDT. Tickets cost $25.",
                      "Prize 1000 USDT. A fee of $10 applies.",
                      "Prize 1000 USDT. Pay 10 USDT to join.",
@@ -280,7 +280,7 @@ class TestDepthPass13Dec(unittest.TestCase):
         r = audit_brief("Prize 1000 USDT. Winners complete KYC to claim.")
         self.assertFalse(r["kyc_upfront_patterns"])
 
-    def test_past_deadline_is_pantau_not_gas(self):
+    def test_past_deadline_is_watch_not_go(self):
         r = audit_brief("Prize 1000 USDT. Submission deadline: "
                         "January 1, 2020 (UTC).")
         self.assertEqual(r["verdict"], "WATCH")
@@ -307,7 +307,7 @@ class TestDepthPass13Dec(unittest.TestCase):
                         "Deadline Jan 1, 2027 UTC.")
         self.assertEqual(check_of(r, "required_stack")["status"], "warn")
 
-    def test_strong_eligibility_restriction_is_pantau(self):
+    def test_strong_eligibility_restriction_is_watch(self):
         r = audit_brief("Prize 1000 USDT. Open only to US residents. "
                         "Deadline Jan 1, 2027 UTC.")
         self.assertEqual(r["verdict"], "WATCH")

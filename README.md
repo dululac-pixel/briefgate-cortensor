@@ -69,7 +69,7 @@ docker build -t briefgate . && docker run -p 8000:8000 briefgate
 It is a real service, not a demo form: landing page, free accounts
 (PBKDF2-hashed passwords, hashed session tokens, HttpOnly cookie),
 per-user saved audit history in SQLite with search/filter, full detail
-view, Markdown/JSON export, and six real example briefs that run live.
+view, Markdown/JSON export, and six example briefs that run live.
 Guests can audit without an account; guest history is in-memory and isolated per browser cookie, never shared across guests. Logged-in audits are saved.
 
 Endpoints: `GET /` (UI), `GET /healthz`, `POST /api/audit`
