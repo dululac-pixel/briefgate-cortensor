@@ -42,7 +42,7 @@
 
 Cortensor Portal/Gemma4 (no access granted yet), memory, delegation,
 scheduling, MCP. Multi-agent: deterministic partition + echo plumbing
-tested; real-model multi-agent narration partial (see below).
+tested; real-model multi-agent narration clean 4/4 turns (see below).
 
 ## Real run update (13 Dec 2026)
 Agent execution + tools + sessions exercised against a real model
@@ -104,5 +104,16 @@ turns; 63/63 tests pass). Paced run: Groq `openai/gpt-oss-20b`,
 `examples/full-brief.md --multi-agent --pacing-seconds 70`. Deterministic
 layer: GO, 11 pass / 0 warn / 0 fail. Multi-agent layer: Groq TPM rate
 limit mid-run, exit 3, stopped without blind retry. Clean 4-agent
-narration remains unproven; single-agent 11-check real run is clean
-(REAL-RUN-11CHECKS-20261213.txt).
+narration remained unproven at that point; single-agent 11-check
+real run is clean (REAL-RUN-11CHECKS-20261213.txt).
+
+## Clean multi-agent run (13 Dec 2026, 14:56-15:05 WIB)
+Root cause of the TPM bursts: fixed session ids reused across runs
+accumulated ~11 MB of session context. Fixes: fresh session id per
+invocation (`_fresh_session`), narration caps (90/120 words), trimmed
+coordinator tool output. Run: Groq `openai/gpt-oss-120b`,
+`examples/full-brief.md --multi-agent --pacing-seconds 75`.
+Result: GO, 11 pass / 0 warn / 0 fail; prize_agent, risk_agent,
+submission_agent and coordinator all structured `done`
+(status='completed', distinct session/run ids), exit 0.
+Transcript appended to MULTI-REAL-20261213.txt. 63/63 tests pass.

@@ -107,7 +107,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Credentials come from the provider's environment variable (e.g.
 `CORTENSOR_API_KEY`, `GROQ_API_KEY`); never commit `.openminion/` or keys —
 both are in `.gitignore`. A real model-backed run was recorded 13 Dec 2026
-(Groq, `qwen/qwen3.8-27b`) on an earlier Cortensor-facts sample — not today's complete `sample-brief.md`: see `REAL-RUN-20261213.txt` and `MULTI-REAL-20261213.txt` (partial, 8 pass / 3 warn).
+(Groq, `qwen/qwen3.8-27b`) on an earlier Cortensor-facts sample — not today's complete `sample-brief.md`: see `REAL-RUN-20261213.txt` and `MULTI-REAL-20261213.txt` (early partial run, then a clean 4-turn run).
 The demo video and cover are submitted with the DoraHacks entry
 (binary assets are not in this text snapshot); `make_demo_video.py`
 re-renders the video from live tool output. Cortensor Portal was not tested: `setup --list-providers` shows it requires `CORTENSOR_API_KEY` (recommended model `oss-20b`) and no Portal credential is available in this workspace. For a credential-free
@@ -162,7 +162,7 @@ Checks (11): 11 pass, 0 warn, 0 fail
   routine exclusions (18+, sponsor employees) only warn. "Judges will
   be announced later" is not judging criteria, and an optional SDK is
   not a required stack.
-- Multi-agent narration with a real model is only partially recorded:
+- Multi-agent narration history (now clean):
   on 13 Dec 2026 (Groq `qwen/qwen3.8-27b`) prize_agent and risk_agent
   narrated their slices correctly from tool output, but
   submission_agent returned "closure judgment unavailable" and the
@@ -174,13 +174,18 @@ Checks (11): 11 pass, 0 warn, 0 fail
   turn from those fields only (never by matching reply text), prints the
   per-turn outcomes, and exits non-zero (4) when any turn is failed,
   waiting, or unverified. The deterministic
-  specialist split is fully tested offline and the single-agent
-  real-model run is recorded cleanly; a clean 4-agent narration still
-  needs a retry outside free-tier rate limits. A further paced attempt
-  on 13 Dec 2026 (Groq `openai/gpt-oss-20b`, `--pacing-seconds 70`,
-  `examples/full-brief.md`, 11 pass) still hit the Groq TPM rate limit
-  mid-run and exited 3; it was stopped, not retried blindly. The
-  single-agent 11-check real run is recorded in
+  specialist split is fully tested offline. A paced attempt on
+  13 Dec 2026 (Groq `openai/gpt-oss-20b`, `--pacing-seconds 70`) still
+  hit the Groq TPM rate limit mid-run and exited 3; it was stopped,
+  not retried blindly. Root cause found later that day: fixed session
+  ids reused across runs had accumulated ~11 MB of session context,
+  so each turn burst per-minute limits. BriefGate now opens a fresh
+  session id per invocation, caps narration length, and trims the
+  coordinator tool output. Clean run 13 Dec 2026 14:56-15:05 WIB
+  (Groq `openai/gpt-oss-120b`, `examples/full-brief.md`,
+  `--pacing-seconds 75`): GO, 11 pass / 0 warn / 0 fail, all four
+  turns structured `done`, exit 0 — see `MULTI-REAL-20261213.txt`.
+  The single-agent 11-check real run is in
   `REAL-RUN-11CHECKS-20261213.txt` (GO, 11 pass, exit 0).
 - `--out-dir` overwrites `facts.json`/`report.md` in that directory.
 - Input is capped at 200 KB; the deterministic tool audits the full

@@ -69,7 +69,7 @@
   posting also mattered: one finding was already #808 and one
   (doctor --json) did not reproduce on re-test and was withdrawn —
   posting either as new would have wasted maintainer time.
-- Multi-agent real-model narration is partial, and the failure mode is
+- Multi-agent real-model narration was partial at first, and the failure mode is
   the lesson: two specialists narrated correctly, one hit closure
   judgment unavailable, the coordinator returned the canned
   task-conditions reply, and the process still exited 0. A caller
@@ -87,3 +87,11 @@
   surface, it does not remove it — evidence snippets in tool output stay
   untrusted quoted data. Our embedded-vs-tool-only comparison changed
   model and prompt shape together, so it does not isolate the cause.
+
+- **Reused session ids silently grow context.** Fixed session ids
+  across runs accumulated ~11 MB of session state; every multi-agent
+  turn then burst free-tier per-minute token limits even with 70 s
+  pacing between turns, because the burst was inside one turn.
+  Fresh session id per invocation + short narration caps + trimmed
+  coordinator tool output produced a clean 4/4-turn run
+  (Groq openai/gpt-oss-120b, pacing 75 s, exit 0, 13 Dec 2026).

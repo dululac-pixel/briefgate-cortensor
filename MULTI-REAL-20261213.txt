@@ -62,3 +62,59 @@ Addendum 13 Dec 2026 afternoon WIB: paced retry with the new
 examples/full-brief.md (deterministic GO, 11 pass / 0 warn / 0 fail).
 Result: Groq TPM rate limit mid-run, multi-agent layer exit 3.
 Stopped, not retried blindly. Clean 4-agent narration still unproven.
+
+
+----------------------------------------------------------------
+Clean run 13 Dec 2026 14:56-15:05 WIB: Groq openai/gpt-oss-120b,
+examples/full-brief.md --multi-agent --pacing-seconds 75.
+Fixes since the attempts above: fresh session id per invocation
+(reused ids had accumulated ~11 MB of session context and burst
+per-minute token limits mid-turn), short narration caps
+(90 words specialist / 120 coordinator), trimmed coordinator tool
+output. Result: GO, 11 pass / 0 warn / 0 fail, all four turns
+structured done, exit 0.
+----------------------------------------------------------------
+VERDICT: GO — crypto prize named, no entry fee found; KYC only at payout/distribution
+Prize rails: COR
+Amounts: $1,150
+Deadline: Submission deadline: December 18, 2026 (Pacific Time)
+Entry fee patterns: none (negated: ['entry fee']; free stated: True)
+KYC at payout: True | KYC upfront: False
+Submission items: public repository, README, demo video, pull request
+Checks (11): 11 pass, 0 warn, 0 fail
+  [pass] prize_rail: Prizes paid in $COR equivalent, total pool $1,150, 100% liquid upfront.
+  [pass] prize_amounts: Prizes paid in $COR equivalent, total pool $1,150, 100% liquid upfront.
+  [pass] payout_terms: Prizes paid in $COR equivalent, total pool $1,150, 100% liquid upfront.
+  [pass] entry_fee: No entry fee.
+  [pass] kyc_timing: Identity checks only for prize distribution.
+  [pass] eligibility: Open to all builders.
+  [pass] deadline: Submission deadline: December 18, 2026 (Pacific Time)
+  [pass] required_stack: Build with the OpenMinion Python SDK.
+  [pass] submission_items: public repository, README, demo video, pull request
+  [pass] submission_channel: Submit a PR linking a public source repository, README and demo video.
+  [pass] judging_criteria: Judging criteria: innovation, technical quality and market fit.
+
+--- OpenMinion multi-agent ---
+--- prize_agent ---
+openminion: prize_rail: pass – Prizes paid in $COR equivalent, total pool $1,150, 100 % liquid upfront.
+prize_amounts: pass – Same evidence confirms correct prize amounts.
+ payout_terms: pass – Evidence confirms upfront liquid payout terms. No fixes required.
+
+--- risk_agent ---
+openminion: entry_fee: pass – no entry fee required.
+kyc_timing: pass – identity checks only for prize distribution.
+eligibility: pass – open to all builders.
+
+--- submission_agent ---
+openminion: - deadline: pass (no fix)
+- required_stack: pass (no fix)
+- submission_items: pass (no fix)
+
+--- coordinator ---
+openminion: Verdict: GO. All 11 audit checks passed with no warnings or failures. The three specialists concur on prize rail, amounts, payout terms, entry‑fee policy, KYC timing, eligibility, deadline, tech stack, submission items, channel, and judging criteria—all meet requirements. No fixes are needed before proceeding with the build.
+
+--- turn outcomes (structured) ---
+prize_agent: done (status='completed', session_id='briefgate-prize_agent-345806ea3706', run_id='07beebd27308435080ffb9a45386848a')
+risk_agent: done (status='completed', session_id='briefgate-risk_agent-aca6b0cfb153', run_id='f75f8a646efe42659ca80d1c406a042c')
+submission_agent: done (status='completed', session_id='briefgate-submission_agent-16a04493b618', run_id='ae385b9c5b4144db9ca97a33a3990d5b')
+coordinator: done (status='completed', session_id='briefgate-coordinator-857381b524da', run_id='576d0c3feec84eab83d2dc49c8e22477')
