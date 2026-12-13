@@ -14,9 +14,9 @@ superseded.
 1. 0:00 Title: "BriefGate — audit a hackathon brief before you build".
    Say: problem = builders burn weeks, then find fee/upfront-KYC/fiat rail.
 2. 0:20 Terminal: `python briefgate.py sample-brief.md` → Go (11 pass, 0 warn, 0 fail), evidence
-   rows, staking-lock warning. Point at evidence snippets.
-3. 0:50 `python briefgate.py examples/fee-brief.md` → BUNUH.
-   `python briefgate.py examples/kyc-upfront-brief.md` → PANTAU.
+   rows. Point at evidence snippets.
+3. 0:50 `python briefgate.py examples/fee-brief.md` → Kill (BUNUH).
+   `python briefgate.py examples/kyc-upfront-brief.md` → Watch (PANTAU).
 4. 1:20 `python -m unittest -v` → 58 tests, incl. substring/negation traps.
 5. 1:40 REAL MODEL SEGMENT (required): `openminion setup --provider …`
    then `python briefgate.py sample-brief.md --agent`; show the model

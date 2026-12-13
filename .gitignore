@@ -1,0 +1,11 @@
+.venv/
+.openminion/
+__pycache__/
+*.pyc
+.env
+*.key
+facts.json
+report.md
+video-work/
+demo-silent-*.mp4
+*.db

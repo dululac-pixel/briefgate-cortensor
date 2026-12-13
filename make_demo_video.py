@@ -65,17 +65,17 @@ def segments() -> list[tuple[str, str, str]]:
          "Deterministic tools collect the facts, and OpenMinion agents "
          "only narrate what the tools found."),
         ("Eleven checks, evidence attached",
-         "VERDICT: GAS — crypto prize named, no entry fee,\n"
+         "VERDICT: GO — crypto prize named, no entry fee,\n"
          "KYC only at payout/distribution\n"
          "Prize: $1,150 in $COR · Deadline Dec 18, 2026 (Pacific)\n"
          "Checks (11): 11 pass, 0 warn, 0 fail\n" + checks,
          "Eleven checks run on every brief: prize rail, amounts, payout "
          "terms, entry fee, identity-check timing, eligibility, deadline "
          "with timezone, required stack, submission items, submission "
-         "channel, and judging criteria. On the Cortensor sample: eleven "
-         "pass, three warn, zero fail. The warnings are real: half the "
-         "prize is staking-locked, eligibility is not stated, and judging "
-         "criteria are not named in this brief."),
+         "channel, and judging criteria. On the complete sample brief: "
+         "eleven pass, zero warn, zero fail. The real Cortensor brief is "
+         "bundled separately and warns honestly on its staking lock, "
+         "unstated eligibility, and unnamed judging criteria."),
         ("Three specialists, one coordinator",
          "\n".join(
              [f"{agent} [{s['worst_status']}]: " + ", ".join(
@@ -95,13 +95,13 @@ def segments() -> list[tuple[str, str, str]]:
          "exactly once. Specialists never vote a verdict into being; "
          "the deterministic verdict stands."),
         ("Red flags verdict themselves",
-         render(audit_brief(fee)).splitlines()[0] + "\n\n"
-         + render(audit_brief(kyc)).splitlines()[0]
+         render(audit_brief(fee)).splitlines()[0].replace("VERDICT: BUNUH","VERDICT: KILL") + "\n\n"
+         + render(audit_brief(kyc)).splitlines()[0].replace("VERDICT: PANTAU","VERDICT: WATCH")
          + "\n\nNegation is clause-scoped:\n"
          "'no entry fee' passes, 'fee waived for students;\n"
          "others pay' still fails.",
          "Red flags verdict themselves. A brief with an entry fee is "
-         "BUNUH, kill it. Upfront identity checks are PANTAU, watch it. "
+         "Kill. Upfront identity checks are Watch. "
          "Negation is clause-scoped, so no entry fee passes, but fee "
          "waived for students while others pay still fails. Token names "
          "only count in a prize sentence, so score never matches COR."),
