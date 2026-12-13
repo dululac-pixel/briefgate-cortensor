@@ -54,7 +54,7 @@ specialist/coordinator split (deterministic partition regression-tested;
 
 `webapp.py` is a stdlib-only web service around the same deterministic
 logic, with a dashboard UI (sidebar navigation, big-number summary cards,
-the eleven checks as a table with evidence + fix per row): paste a brief
+the eleven checks as a table with evidence per row, fix where needed): paste a brief
 in the browser, get the Go / Watch / Kill verdict, the 3-specialist +
 coordinator split, an on-instance audit history, and the recorded
 upstream-issue status. Hosted live at
@@ -69,7 +69,7 @@ docker build -t briefgate . && docker run -p 8000:8000 briefgate
 It is a real service, not a demo form: landing page, free accounts
 (PBKDF2-hashed passwords, hashed session tokens, HttpOnly cookie),
 per-user saved audit history in SQLite with search/filter, full detail
-view, Markdown/JSON export, and five real example briefs that run live.
+view, Markdown/JSON export, and six real example briefs that run live.
 Guests can audit without an account; guest history is in-memory and isolated per browser cookie, never shared across guests. Logged-in audits are saved.
 
 Endpoints: `GET /` (UI), `GET /healthz`, `POST /api/audit`
@@ -92,7 +92,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python briefgate.py sample-brief.md --json
 .venv/bin/python briefgate.py sample-brief.md --out-dir out/
 .venv/bin/python briefgate.py sample-brief.md --specialists  # 3-specialist split, offline
-.venv/bin/python -m unittest -v                          # 62 tests (46 audit + 16 web)
+.venv/bin/python -m unittest -v                          # 63 tests (46 audit + 17 web)
 ```
 
 ### Agent layer (real model)

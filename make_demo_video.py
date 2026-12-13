@@ -105,7 +105,7 @@ def segments() -> list[tuple[str, str, str]]:
          "waived for students while others pay still fails. Token names "
          "only count in a prize sentence, so score never matches COR."),
         ("Tested against its own traps",
-         "62 unit tests, all passing\n\n"
+         "63 unit tests, all passing\n\n"
          "- substring traps: score / together / solution\n"
          "- fee and KYC negation variants\n"
          "- TBD and past deadlines, missing timezone\n"

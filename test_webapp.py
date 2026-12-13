@@ -10,14 +10,14 @@ import webapp
 
 
 class TestAuditPayload(unittest.TestCase):
-    def test_sample_brief_gas_eleven_checks(self):
+    def test_sample_brief_go_eleven_checks(self):
         out = webapp.audit_payload(webapp.sample_text("cortensor"), "Cortensor")
         self.assertEqual(out["audit"]["verdict"], "GO")
         self.assertEqual(len(out["audit"]["checks"]), 11)
         self.assertTrue(out["multi_agent"]["coordinator"]["partition_complete"])
         self.assertEqual(out["multi_agent"]["coordinator"]["checks_covered"], 11)
 
-    def test_fee_brief_bunuh_with_fail(self):
+    def test_fee_brief_kill_with_fail(self):
         out = webapp.audit_payload(webapp.sample_text("fee"))
         self.assertEqual(out["audit"]["verdict"], "KILL")
         self.assertGreaterEqual(out["audit"]["check_summary"]["fail"], 1)
@@ -56,7 +56,11 @@ class TestAuditPayload(unittest.TestCase):
         for bad in (None, [], {}, {"audit": []},
                     {"audit": {"verdict": "GO", "why": "x",
                                "check_summary": {"pass": "11"},
-                               "checks": []}}):
+                               "checks": []}},
+                    {"audit": {"verdict": "GO", "why": "x",
+                               "check_summary": {"pass": 1, "warn": 0, "fail": 0},
+                               "checks": [{"check": "x", "status": "pass",
+                                           "evidence": {"nested": 1}}]}}):
             with self.assertRaises(ValueError):
                 webapp.report_markdown("T", bad)
 
@@ -85,6 +89,14 @@ class TestHttpSurface(unittest.TestCase):
                        "Real examples", "How it works",
                        "Create free account", "Upstream status"):
             self.assertIn(marker, body)
+
+    def test_head_and_security_headers(self):
+        req = urllib.request.Request(self.base + "/", method="HEAD")
+        with urllib.request.urlopen(req, timeout=5) as r:
+            self.assertEqual(r.status, 200)
+            self.assertEqual(r.read(), b"")
+            self.assertIn("frame-ancestors 'none'",
+                          r.headers.get("Content-Security-Policy", ""))
 
     def test_healthz(self):
         status, body = self._get("/healthz")

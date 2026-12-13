@@ -94,6 +94,6 @@ structured result (`session_id`/`run_id`/`run_state`/`metadata`/`stats`/
 `raw`), classification reads structured fields only (no reply-string
 matching, no status = unverified), and any failed/waiting/unverified
 turn exits 4. The tool-only injection claim was softened as above.
-62 tests total, all passing (46 audit + 16 web). A clean 4-agent real-model narration and
+63 tests total, all passing (46 audit + 17 web). A clean 4-agent real-model narration and
 the structured-status mapping on a live post-fix run remain unproven;
 no new paid model run was made for this fix.

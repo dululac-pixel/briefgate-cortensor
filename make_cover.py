@@ -15,7 +15,7 @@ d.rounded_rectangle([1080,80,1520,270],radius=24,fill=(6,60,45),outline=TEAL,wid
 d.text((1115,105),"VERDICT: GO",font=f(S,52),fill=(110,231,183))
 d.text((1115,175),"sample brief:",font=f(R,34),fill=FG)
 d.text((1115,215),"11 pass · 0 warn · 0 fail",font=f(R,34),fill=FG)
-d.text((80,365),"11 deterministic checks — evidence + fix on every check",font=f(S,42),fill=FG)
+d.text((80,365),"11 deterministic checks — evidence on every check, fix where needed",font=f(S,42),fill=FG)
 checks=["prize rail","prize amounts","payout terms","entry fee","KYC timing","eligibility",
 "deadline+TZ","required stack","submission items","submission channel","judging criteria"]
 x,y=80,440
@@ -30,6 +30,6 @@ for name,sub in agents:
     d.rounded_rectangle([x,y,x+345,y+110],radius=18,fill=(18,28,42),outline=TEAL,width=2)
     d.text((x+24,y+18),name,font=f(S,30 if len(name)<15 else 27),fill=FG)
     d.text((x+24,y+62),sub,font=f(R,28),fill=TEAL); x+=365
-d.text((80,800),"62 tests passing · real model run recorded (Groq qwen) · model narrates tool output only",font=f(R,29),fill=MUT)
+d.text((80,800),"63 tests passing · real model run recorded (Groq qwen) · model narrates tool output only",font=f(R,29),fill=MUT)
 img.save("cover.jpg",quality=92)
 print("cover.jpg 1600x900")

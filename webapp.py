@@ -135,6 +135,7 @@ class Store:
         token = secrets.token_urlsafe(32)
         th = hashlib.sha256(token.encode()).hexdigest()
         with self._lock, self._conn() as c:
+            c.execute("DELETE FROM sessions WHERE expires<=?", (int(time.time()),))
             c.execute("INSERT INTO sessions VALUES(?,?,?)",
                       (th, user_id, int(time.time()) + SESSION_DAYS * 86400))
         return token
@@ -175,7 +176,9 @@ class Store:
         if verdict in ("GO", "WATCH", "KILL"):
             sql += " AND verdict=?"; args.append(verdict)
         if q:
-            sql += " AND title LIKE ?"; args.append(f"%{q[:80]}%")
+            sql += " AND title LIKE ? ESCAPE '\\'"
+            esc = q[:80].replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            args.append(f"%{esc}%")
         sql += " ORDER BY id DESC LIMIT 100"
         with self._lock, self._conn() as c:
             rows = c.execute(sql, args).fetchall()
@@ -312,6 +315,8 @@ def report_markdown(title: str, payload: dict) -> str:
             or not isinstance(a.get("checks"), list)
             or not all(isinstance(c, dict) and isinstance(c.get("check"), str)
                        and c.get("status") in ("pass", "warn", "fail")
+                       and isinstance(c.get("evidence", ""), str)
+                       and isinstance(c.get("fix", ""), str)
                        for c in a["checks"])):
         raise ValueError("malformed audit payload")
     lines = [f"# BriefGate report — {title}", "",
@@ -489,7 +494,7 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
   <button class="tbtn" id="heroSample">Try sample</button>
   <button class="tbtn primary" onclick="document.getElementById('check').scrollIntoView({behavior:'smooth'})">Check a brief</button></div>
  <div class="wrap">
-  <div class="eyebrow">Cortensor Hackathon #5 · OpenMinion agents</div>
+  <div class="eyebrow">Cortensor Hackathon #5 · OpenMinion agent workflow</div>
   <h1>Know if a brief is worth building on.</h1>
   <p class="lede">Paste a brief. Get <b>11 checks</b> with quoted evidence and one verdict — <b>Go</b>, <b>Watch</b>, or <b>Kill</b>.</p>
 
@@ -532,7 +537,7 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
    <tbody id="checks"></tbody></table></div>
   </section>
 
-  <div class="sechead" id="agents"><h2>Multi-agent split</h2><p>Three specialists. One coordinator. 11/11, no overlap.</p></div>
+  <div class="sechead" id="agents"><h2>Multi-agent split</h2><p>Three specialists. One coordinator. 11/11, no overlap. This web check runs the deterministic split; the OpenMinion model agents narrate the same tool output via the CLI (recorded run in the repo).</p></div>
   <div class="agents" id="agentGrid">
    <div class="agent"><h3>Prize agent</h3><p class="sub">Rail, amounts, payout terms</p></div>
    <div class="agent"><h3>Risk agent</h3><p class="sub">Entry fee, KYC timing, eligibility</p></div>
@@ -576,7 +581,7 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
   <div class="sechead"><h2>Questions</h2></div>
   <details><summary>Is it free?</summary><p>Yes. No account needed to check. An account saves history.</p></details>
   <details><summary>What do the verdicts mean?</summary><p>Go: no red flag found. Watch: confirm warnings first. Kill: hard red flag, e.g. an entry fee.</p></details>
-  <details><summary>Is my brief stored?</summary><p>Guest history is kept in memory for your browser only and is not shared with other guests. Saved audits stay in your workspace. Agents never see the raw brief.</p></details>
+  <details><summary>Is my brief stored?</summary><p>Guest history is kept in memory for your browser only and is not shared with other guests. Saved audits stay in your workspace. The web check is deterministic code; the OpenMinion agents (CLI) only narrate tool output and never see the raw brief.</p></details>
   <details><summary>Does Go guarantee payment?</summary><p>No. It means no red flag in this text. Confirm on the official page.</p></details>
  </div>
  <footer>BriefGate · Cortensor Hackathon #5 · OpenMinion SDK. Confirm terms on the official page.</footer>
@@ -789,10 +794,19 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; script-src 'unsafe-inline'; "
+                         "style-src 'unsafe-inline'; img-src 'self' data:; "
+                         "frame-ancestors 'none'; base-uri 'none'")
+        if self.headers.get("X-Forwarded-Proto") == "https":
+            self.send_header("Strict-Transport-Security",
+                             "max-age=31536000; includeSubDomains")
         for k, v in (extra or {}).items():
             for item in (v if isinstance(v, list) else [v]):
                 self.send_header(k, item)
         self.end_headers()
+        if getattr(self, "_head_only", False):
+            return
         self.wfile.write(body)
 
     def _json(self, code: int, obj: dict, extra: dict | None = None):
@@ -842,6 +856,13 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(data, dict):
             raise ValueError("JSON object required")
         return data
+
+    def do_HEAD(self):
+        self._head_only = True
+        try:
+            self.do_GET()
+        finally:
+            self._head_only = False
 
     def do_GET(self):
         url = urlparse(self.path)
@@ -913,7 +934,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
-        ip = self.client_address[0] if self.client_address else "?"
+        fwd = (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+        ip = fwd if re.fullmatch(r"[0-9a-fA-F.:]{3,45}", fwd) else \
+            (self.client_address[0] if self.client_address else "?")
         try:
             if path == "/api/audit":
                 payload = self._body_json()
