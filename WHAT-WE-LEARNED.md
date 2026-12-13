@@ -16,9 +16,9 @@
   narration, is the source of truth).
 - **Substring matching is a silent verdict-flipper.** `COR` matched
   "score/correct", `ETH` matched "together", `SOL` matched "solution" —
-  a trophy-only brief scored GAS. Word boundaries, sentence-scoped
+  a trophy-only brief scored GO. Word boundaries, sentence-scoped
   negation ("no entry fee", "fee waived") and "upfront KYC dominates
-  payout KYC" are now regression-tested (58 tests).
+  payout KYC" are now regression-tested (62 tests).
 - **The echo/demo path is useful for plumbing but proves nothing about
   tools.** It echoes the prompt with exit 0. The brief's "real
   model-backed run" requirement makes a provider/Portal credential the
@@ -34,7 +34,7 @@
 
 ## Real model run (13 Dec 2026)
 - Provider Groq, model qwen/qwen3.8-27b, OpenMinion Agent with READ_ONLY
-  tools: real narration produced, verdict GAS with evidence quoted.
+  tools: real narration produced, verdict GO with evidence quoted.
   Transcript: REAL-RUN-20261213.txt. Cortensor Portal not tested.
 - Rough edges found: embedding the raw brief in the prompt made real
   models fail OpenMinion's task-condition / closure checks

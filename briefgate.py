@@ -81,7 +81,7 @@ ELIGIBILITY_RESTRICTION = (
     r"teams? of (?:at most|up to|max)|must be (?:a |an )?(?:student|resident|citizen)|"
     r"not eligible|ineligible")
 ELIGIBILITY_OPEN = r"open to (?:all|anyone|everyone)|anyone can (?:enter|participate|join)|no eligibility restrictions"
-# Strong restrictions change the verdict to PANTAU (you may not qualify at
+# Strong restrictions change the verdict to WATCH (you may not qualify at
 # all); routine ones (18+, sponsor employees excluded) only warn.
 ELIGIBILITY_STRONG = (
     r"only open to|open only to|residents? of|citizens? of|"
@@ -194,21 +194,21 @@ def audit_brief(text: str) -> dict:
         warnings.append("awards are discretionary — meeting requirements does not guarantee a prize")
 
     if fee:
-        verdict, why = "BUNUH", "entry fee/deposit pattern found (not negated)"
+        verdict, why = "KILL", "entry fee/deposit pattern found (not negated)"
     elif kyc_start:
         # Upfront KYC dominates even if payout KYC is also mentioned.
-        verdict, why = "PANTAU", "KYC/identity check appears required up front, not only at payout"
+        verdict, why = "WATCH", "KYC/identity check appears required up front, not only at payout"
     elif deadline_tbd:
-        verdict, why = "PANTAU", "deadline is TBD/unannounced in this brief"
+        verdict, why = "WATCH", "deadline is TBD/unannounced in this brief"
     elif deadline_past:
-        # A past deadline is not GAS: building now cannot meet it.
-        verdict, why = "PANTAU", "deadline in this brief is already past — verify on the official page"
+        # A past deadline is not GO: building now cannot meet it.
+        verdict, why = "WATCH", "deadline in this brief is already past — verify on the official page"
     elif re.search(ELIGIBILITY_STRONG, low):
-        verdict, why = "PANTAU", "eligibility restriction stated — confirm you qualify before building"
+        verdict, why = "WATCH", "eligibility restriction stated — confirm you qualify before building"
     elif not prizes:
-        verdict, why = "PANTAU", "no crypto prize rail named in brief"
+        verdict, why = "WATCH", "no crypto prize rail named in brief"
     else:
-        verdict, why = "GAS", "crypto prize named, no entry fee found" + (
+        verdict, why = "GO", "crypto prize named, no entry fee found" + (
             "; KYC only at payout/distribution" if kyc_end else "")
 
     def check(name, status, evidence, fix=""):

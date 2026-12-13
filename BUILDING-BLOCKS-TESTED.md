@@ -69,17 +69,17 @@ the rough edges above: UPSTREAM-ISSUE-DRAFT.md; items 1/3/5 were posted 13 Dec 2
 `submission_channel` previously passed on a bare platform name in a
 markdown heading (evidence pointed at the title line). Channel evidence
 now requires a submit/via sentence and headings are never evidence.
-Regression-tested: 38 tests total at that pass, all passing (58 now).
+Regression-tested: 38 tests total at that pass, all passing (62 now).
 
 ## Depth pass 2 (13 Dec 2026, adversarial probe round)
 Six defects found by probing briefs the first pass had not tried, all
 fixed and regression-tested (38 tests total at that pass; 58 now): "all participants must
-complete KYC before the hackathon" verdicts PANTAU (was GAS); a past
-deadline verdicts PANTAU and warns (was GAS with a warning only);
+complete KYC before the hackathon" verdicts WATCH (was GO); a past
+deadline verdicts WATCH and warns (was GO with a warning only);
 deadline without a year warns; "judges will be announced later" no
 longer passes judging_criteria; an optional SDK no longer passes
 required_stack; strong eligibility restrictions ("open only to US
-residents") verdict PANTAU while routine exclusions only warn.
+residents") verdict WATCH while routine exclusions only warn.
 Upstream duplicate check 13 Dec 2026: the echo-provider finding is a
 duplicate of openminion/openminion#808 (re-verification comment ready,
 posted as a comment 13 Dec 2026); the doctor --json finding was withdrawn (above).
@@ -94,6 +94,6 @@ structured result (`session_id`/`run_id`/`run_state`/`metadata`/`stats`/
 `raw`), classification reads structured fields only (no reply-string
 matching, no status = unverified), and any failed/waiting/unverified
 turn exits 4. The tool-only injection claim was softened as above.
-58 tests total, all passing (46 audit + 12 web). A clean 4-agent real-model narration and
+62 tests total, all passing (46 audit + 16 web). A clean 4-agent real-model narration and
 the structured-status mapping on a live post-fix run remain unproven;
 no new paid model run was made for this fix.

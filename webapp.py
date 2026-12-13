@@ -30,20 +30,25 @@ from briefgate import MAX_INPUT_BYTES, audit_brief, specialist_audit
 
 ROOT = Path(__file__).resolve().parent
 SAMPLES = {
-    "sample": ("Complete sample brief", "sample-brief.md", "GAS"),
-    "cortensor": ("Cortensor Hackathon #5 (real brief)", "examples/cortensor-brief.md", "GAS"),
-    "full": ("Complete brief", "examples/full-brief.md", "GAS"),
-    "fee": ("Entry-fee brief", "examples/fee-brief.md", "BUNUH"),
-    "kyc": ("Upfront-KYC brief", "examples/kyc-upfront-brief.md", "PANTAU"),
-    "nocrypto": ("No crypto rail", "examples/no-crypto-brief.md", "PANTAU"),
+    "sample": ("Complete sample brief", "sample-brief.md", "GO"),
+    "cortensor": ("Cortensor Hackathon #5 (real brief)", "examples/cortensor-brief.md", "GO"),
+    "full": ("Complete brief", "examples/full-brief.md", "GO"),
+    "fee": ("Entry-fee brief", "examples/fee-brief.md", "KILL"),
+    "kyc": ("Upfront-KYC brief", "examples/kyc-upfront-brief.md", "WATCH"),
+    "nocrypto": ("No crypto rail", "examples/no-crypto-brief.md", "WATCH"),
 }
 
 ISSUE_STATUS = [
-    {"ref": "#1129", "state": "reply posted",
-     "note": "Maintainer feedback applied: structured per-turn results are kept and partial multi-agent runs exit non-zero."},
-    {"ref": "#1130", "state": "reply posted",
-     "note": "Tool-only prompt behaviour clarified with the maintainer; deterministic verdict stays the source of truth."},
-    {"ref": "multi-agent", "state": "partial (honest)",
+    {"ref": "#808", "state": "maintainer investigation",
+     "url": "https://github.com/openminion/openminion/issues/808",
+     "note": "Echo/provider findings shared; awaiting maintainer follow-up."},
+    {"ref": "#1129", "state": "maintainer investigation",
+     "url": "https://github.com/openminion/openminion/issues/1129",
+     "note": "Tool-only prompt: embedding the raw brief broke real-model turns; evidence shared, awaiting maintainer follow-up."},
+    {"ref": "#1130", "state": "maintainer investigation",
+     "url": "https://github.com/openminion/openminion/issues/1130",
+     "note": "Partial multi-agent run exited 0 upstream; BriefGate now keeps structured per-turn results and exits non-zero on partial runs."},
+    {"ref": "multi-agent", "state": "partial (honest)", "url": "",
      "note": "Real-model run: prize + risk specialists narrated correctly; submission agent and coordinator did not complete cleanly. The deterministic 3-specialist split is fully tested offline."},
 ]
 
@@ -167,7 +172,7 @@ class Store:
     def list_audits(self, user_id: int, verdict: str = "", q: str = "") -> list:
         sql = "SELECT id,title,verdict,summary,created FROM audits WHERE user_id=?"
         args: list = [user_id]
-        if verdict in ("GAS", "PANTAU", "BUNUH"):
+        if verdict in ("GO", "WATCH", "KILL"):
             sql += " AND verdict=?"; args.append(verdict)
         if q:
             sql += " AND title LIKE ?"; args.append(f"%{q[:80]}%")
@@ -208,14 +213,24 @@ STORE = Store()
 
 
 class History:
-    """Recent guest audits on this instance (in memory)."""
+    """Recent guest audits, isolated per guest cookie (in memory only).
 
-    def __init__(self, cap: int = 50):
-        self._items: deque = deque(maxlen=cap)
+    Titles are never shared across guests: entries are keyed by a hash of
+    the random guest token, capped per guest and across guests.
+    """
+
+    def __init__(self, cap: int = 50, max_guests: int = 500):
+        self._cap = cap
+        self._max_guests = max_guests
+        self._by_guest: dict[str, deque] = {}
         self._lock = threading.Lock()
         self._seq = 0
 
-    def add(self, title: str, result: dict) -> dict:
+    @staticmethod
+    def _key(guest_id: str) -> str:
+        return hashlib.sha256((guest_id or "anonymous").encode()).hexdigest()
+
+    def add(self, title: str, result: dict, guest_id: str = "anonymous") -> dict:
         with self._lock:
             self._seq += 1
             entry = {"id": self._seq,
@@ -223,27 +238,35 @@ class History:
                      "title": title[:120] or "Untitled brief",
                      "verdict": result["verdict"],
                      "summary": result["check_summary"]}
-            self._items.appendleft(entry)
+            key = self._key(guest_id)
+            if key not in self._by_guest:
+                if len(self._by_guest) >= self._max_guests:
+                    self._by_guest.pop(next(iter(self._by_guest)))
+                self._by_guest[key] = deque(maxlen=self._cap)
+            self._by_guest[key].appendleft(entry)
             return entry
 
-    def list(self) -> list:
+    def list(self, guest_id: str = "anonymous") -> list:
         with self._lock:
-            return list(self._items)
+            return list(self._by_guest.get(self._key(guest_id), ()))
 
 
 HISTORY = History()
 
 
-def audit_payload(brief: str, title: str = "", user: dict | None = None) -> dict:
+def audit_payload(brief: str, title: str = "", user: dict | None = None,
+                  guest_id: str = "anonymous") -> dict:
     if not isinstance(brief, str) or not brief.strip():
         raise ValueError("Paste a hackathon brief first — the text is empty.")
     if len(brief.encode("utf-8")) > MAX_INPUT_BYTES:
         raise ValueError(f"Brief is larger than the {MAX_INPUT_BYTES // 1000} KB limit.")
+    if not isinstance(title, str):
+        raise ValueError("Title must be text.")
     result = audit_brief(brief)
     multi = specialist_audit(brief)
     clean_title = title.strip() or _first_line(brief)
     payload = {"audit": result, "multi_agent": multi, "title": clean_title}
-    entry = HISTORY.add(clean_title, result)
+    entry = HISTORY.add(clean_title, result, guest_id)
     payload["history_entry"] = entry
     payload["saved"] = None
     if user:
@@ -257,7 +280,7 @@ def _next_steps(result: dict) -> list:
     for c in result["checks"]:
         if c["status"] in ("warn", "fail") and c.get("fix"):
             steps.append({"check": c["check"], "status": c["status"], "fix": c["fix"]})
-    if result["verdict"] == "GAS" and not steps:
+    if result["verdict"] == "GO" and not steps:
         steps.append({"check": "all", "status": "pass",
                       "fix": "No red flags in this text — confirm deadline and payout on the official page, then build."})
     return steps
@@ -278,16 +301,28 @@ def sample_text(key: str) -> str:
 
 
 def report_markdown(title: str, payload: dict) -> str:
+    if not isinstance(payload, dict) or not isinstance(payload.get("audit"), dict):
+        raise ValueError("payload with audit required")
     a = payload["audit"]
+    summary = a.get("check_summary")
+    if (a.get("verdict") not in ("GO", "WATCH", "KILL")
+            or not isinstance(a.get("why"), str)
+            or not isinstance(summary, dict)
+            or not all(isinstance(summary.get(k), int) for k in ("pass", "warn", "fail"))
+            or not isinstance(a.get("checks"), list)
+            or not all(isinstance(c, dict) and isinstance(c.get("check"), str)
+                       and c.get("status") in ("pass", "warn", "fail")
+                       for c in a["checks"])):
+        raise ValueError("malformed audit payload")
     lines = [f"# BriefGate report — {title}", "",
-             f"**Verdict: {a['verdict']}** — {a['why']}",
+             f"**Verdict: {a['verdict'].title()}** — {a['why']}",
              f"Checks: {a['check_summary']['pass']} pass · "
              f"{a['check_summary']['warn']} WARN · {a['check_summary']['fail']} FAIL", ""]
     for c in a["checks"]:
         lines.append(f"- **{c['check']}** [{c['status'].upper()}] {c.get('evidence','')}")
         if c.get("fix"):
             lines.append(f"  - Fix: {c['fix']}")
-    lines += ["", "Rule-based: GAS means no red flag found in this text, not a guarantee."]
+    lines += ["", "Rule-based: GO means no red flag found in this text, not a guarantee."]
     return "\n".join(lines) + "\n"
 
 
@@ -365,7 +400,7 @@ textarea{min-height:210px;resize:vertical;font-size:13.5px;line-height:1.5}
 .verdict .v{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.03em}
 .verdict .frac{font-size:30px;font-weight:750;opacity:.85}
 .verdict .frac small{font-size:15px;font-weight:600;opacity:.7}
-.v-GAS{background:var(--gasbg);color:var(--gas)}.v-PANTAU{background:var(--warnbg);color:var(--warn)}.v-BUNUH{background:var(--failbg);color:var(--fail)}
+.v-GO{background:var(--gasbg);color:var(--gas)}.v-WATCH{background:var(--warnbg);color:var(--warn)}.v-KILL{background:var(--failbg);color:var(--fail)}
 .meter{height:9px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;display:flex;margin:16px 0 8px}
 .meter i{display:block;height:100%}.m-pass{background:var(--gas)}.m-warn{background:#e0a400}.m-fail{background:var(--fail)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;font-size:13.5px}
@@ -387,9 +422,9 @@ td .ev{color:var(--mut);word-wrap:break-word;min-width:220px}
 td .fix{color:var(--ink);min-width:170px}
 td .idx{color:var(--faint)}
 .pill{display:inline-block;font-size:11px;font-weight:750;letter-spacing:.05em;border-radius:999px;padding:2.5px 9px;white-space:nowrap}
-.pill.pass,.pill.GAS{background:var(--gasbg);color:var(--gas)}
-.pill.warn,.pill.PANTAU{background:var(--warnbg);color:var(--warn)}
-.pill.fail,.pill.BUNUH{background:var(--failbg);color:var(--fail)}
+.pill.pass,.pill.GO{background:var(--gasbg);color:var(--gas)}
+.pill.warn,.pill.WATCH{background:var(--warnbg);color:var(--warn)}
+.pill.fail,.pill.KILL{background:var(--failbg);color:var(--fail)}
 tr.clickable{cursor:pointer}
 /* ---------- agents / examples / steps ---------- */
 .agents{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -520,7 +555,7 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
    <div class="step">Workspace</div><h2>My workspace</h2>
    <p class="sub" id="wsSub">Saved audits, searchable and exportable.</p>
    <div class="toolbar"><input id="wsSearch" placeholder="Search saved audits…">
-   <select id="wsVerdict"><option value="">All verdicts</option><option value="GAS">Go</option><option value="PANTAU">Watch</option><option value="BUNUH">Kill</option></select>
+   <select id="wsVerdict"><option value="">All verdicts</option><option value="GO">Go</option><option value="WATCH">Watch</option><option value="KILL">Kill</option></select>
    <button class="ghost" id="wsRefresh">Refresh</button></div>
    <div class="tblwrap"><table><thead><tr><th>When</th><th>Brief</th><th>Verdict</th><th>Checks</th><th></th></tr></thead>
    <tbody id="wsBody"><tr><td colspan="5" style="color:var(--mut)">Nothing here yet.</td></tr></tbody></table></div>
@@ -541,7 +576,7 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
   <div class="sechead"><h2>Questions</h2></div>
   <details><summary>Is it free?</summary><p>Yes. No account needed to check. An account saves history.</p></details>
   <details><summary>What do the verdicts mean?</summary><p>Go: no red flag found. Watch: confirm warnings first. Kill: hard red flag, e.g. an entry fee.</p></details>
-  <details><summary>Is my brief stored?</summary><p>Guest checks aren't saved. Saved audits stay in your workspace. Agents never see the raw brief.</p></details>
+  <details><summary>Is my brief stored?</summary><p>Guest history is kept in memory for your browser only and is not shared with other guests. Saved audits stay in your workspace. Agents never see the raw brief.</p></details>
   <details><summary>Does Go guarantee payment?</summary><p>No. It means no red flag in this text. Confirm on the official page.</p></details>
  </div>
  <footer>BriefGate · Cortensor Hackathon #5 · OpenMinion SDK. Confirm terms on the official page.</footer>
@@ -561,21 +596,21 @@ footer{color:var(--mut);font-size:13px;padding:26px 32px 40px;border-top:1px sol
 
 <script>
 const $=id=>document.getElementById(id);
-const LABEL={pass:"Pass",warn:"Warn",fail:"Fail"};const VWORD={GAS:"Go",PANTAU:"Watch",BUNUH:"Kill"};
+const LABEL={pass:"Pass",warn:"Warn",fail:"Fail"};const VWORD={GO:"Go",WATCH:"Watch",KILL:"Kill"};
 let me=null,lastPayload=null,authMode="signup";
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 async function api(path,opts){const r=await fetch(path,opts);const d=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(d.error||("Request failed ("+r.status+")"));return d;}
 
-const SAMPLES=[["sample","Complete sample brief","GAS","Complete example: 11 pass, 0 warn, 0 fail — every check named with evidence."],
-["cortensor","Cortensor Hackathon #5 (real brief)","GAS","Real listing facts: staking lock and unnamed judging criteria warn honestly."],
-["fee","Entry-fee brief","BUNUH","Charges builders to enter — hard red flag, killed on sight."],
-["kyc","Upfront-KYC brief","PANTAU","Identity checks for every participant before building — confirm first."],
-["nocrypto","No crypto rail","PANTAU","Prizes with no crypto payout rail named — watch."]];
+const SAMPLES=[["sample","Complete sample brief","GO","Complete example: 11 pass, 0 warn, 0 fail — every check named with evidence."],
+["cortensor","Cortensor Hackathon #5 (real brief)","GO","Real listing facts: staking lock and unnamed judging criteria warn honestly."],
+["fee","Entry-fee brief","KILL","Charges builders to enter — hard red flag, killed on sight."],
+["kyc","Upfront-KYC brief","WATCH","Identity checks for every participant before building — confirm first."],
+["nocrypto","No crypto rail","WATCH","Prizes with no crypto payout rail named — watch."]];
 SAMPLES.forEach(([k,label,verdict,desc])=>{
  const b=el("button","chip","Load: "+label);b.onclick=()=>loadSample(k,false);$("samples").appendChild(b);
  const card=el("button","ex");card.appendChild(el("h3",null,label));
- card.appendChild(el("span","pill "+verdict,"Expect "+({GAS:"Go",PANTAU:"Watch",BUNUH:"Kill"}[verdict])));
+ card.appendChild(el("span","pill "+verdict,"Expect "+({GO:"Go",WATCH:"Watch",KILL:"Kill"}[verdict])));
  card.appendChild(el("p",null,desc));card.onclick=()=>loadSample(k,true);$("exGrid").appendChild(card);});
 async function loadSample(k,run){const d=await api("/api/sample?name="+k);
  $("brief").value=d.text;$("title").value=d.title;hideErr();
@@ -650,7 +685,9 @@ async function loadHistory(){const d=await api("/api/history");const tb=$("histB
   const td=el("td");td.appendChild(el("span","pill "+h.verdict,VWORD[h.verdict]||h.verdict));tr.appendChild(td);
   tb.appendChild(tr);});}
 async function loadIssues(){const d=await api("/api/issues");const tb=$("issueBody");
- d.issues.forEach(i=>{const tr=el("tr");[i.ref,i.state,i.note].forEach(t=>tr.appendChild(el("td",null,t)));tb.appendChild(tr);});}
+ d.issues.forEach(i=>{const tr=el("tr");const ref=el("td");
+  if(i.url){const a=el("a",null,i.ref);a.href=i.url;a.target="_blank";a.rel="noopener";ref.appendChild(a);}else ref.textContent=i.ref;
+  tr.appendChild(ref);tr.appendChild(el("td",null,i.state));tr.appendChild(el("td",null,i.note));tb.appendChild(tr);});}
 
 function renderAgents(multi){const g=$("agentGrid");g.innerHTML="";
  const names={prize_agent:"Prize agent — rail, amounts, payout",risk_agent:"Risk agent — fee, KYC, eligibility",
@@ -753,22 +790,36 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
         for k, v in (extra or {}).items():
-            self.send_header(k, v)
+            for item in (v if isinstance(v, list) else [v]):
+                self.send_header(k, item)
         self.end_headers()
         self.wfile.write(body)
 
     def _json(self, code: int, obj: dict, extra: dict | None = None):
         self._send(code, json.dumps(obj).encode(), "application/json", extra)
 
-    def _token(self) -> str | None:
+    def _cookie(self, name: str) -> str | None:
         raw = self.headers.get("Cookie") or ""
         cookie = SimpleCookie()
         try:
             cookie.load(raw)
         except Exception:
             return None
-        morsel = cookie.get("bg_session")
+        morsel = cookie.get(name)
         return morsel.value if morsel else None
+
+    def _token(self) -> str | None:
+        return self._cookie("bg_session")
+
+    def _guest(self) -> tuple[str, dict]:
+        """Existing guest id, or a fresh one plus its Set-Cookie header."""
+        gid = self._cookie("bg_guest")
+        if gid and re.fullmatch(r"[A-Za-z0-9_-]{16,80}", gid):
+            return gid, {}
+        gid = secrets.token_urlsafe(24)
+        secure = "; Secure" if self.headers.get("X-Forwarded-Proto") == "https" else ""
+        return gid, {"Set-Cookie": f"bg_guest={gid}; Path=/; HttpOnly; "
+                                    f"SameSite=Lax; Max-Age={SESSION_DAYS * 86400}{secure}"}
 
     def _user(self) -> dict | None:
         return STORE.user_for_token(self._token())
@@ -779,10 +830,18 @@ class Handler(BaseHTTPRequestHandler):
                               f"Max-Age={SESSION_DAYS * 86400}{secure}"}
 
     def _body_json(self) -> dict:
-        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            raise ValueError("invalid Content-Length")
+        if length < 0:
+            raise ValueError("invalid Content-Length")
         if length > MAX_INPUT_BYTES + 262144:
             raise ValueError("request too large")
-        return json.loads(self.rfile.read(length) or b"{}")
+        data = json.loads(self.rfile.read(length) or b"{}")
+        if not isinstance(data, dict):
+            raise ValueError("JSON object required")
+        return data
 
     def do_GET(self):
         url = urlparse(self.path)
@@ -796,7 +855,8 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/stats":
             self._json(200, STORE.stats())
         elif path == "/api/history":
-            self._json(200, {"history": HISTORY.list()})
+            gid, headers = self._guest()
+            self._json(200, {"history": HISTORY.list(gid)}, headers)
         elif path == "/api/issues":
             self._json(200, {"issues": ISSUE_STATUS, "recorded": "2026-12-13"})
         elif path == "/api/sample":
@@ -857,29 +917,34 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/audit":
                 payload = self._body_json()
+                gid, headers = self._guest()
                 result = audit_payload(payload.get("brief", ""),
-                                       payload.get("title", ""), self._user())
-                self._json(200, result)
+                                       payload.get("title", ""), self._user(),
+                                       guest_id=gid)
+                self._json(200, result, headers)
             elif path == "/api/report":
                 payload = self._body_json()
-                inner = payload.get("payload") or {}
-                if "audit" not in inner:
-                    raise ValueError("payload with audit required")
-                self._json(200, {"markdown": report_markdown(
-                    str(payload.get("title", "Brief"))[:120], inner)})
+                inner = payload.get("payload")
+                title = payload.get("title", "Brief")
+                if not isinstance(title, str):
+                    raise ValueError("Title must be text.")
+                self._json(200, {"markdown": report_markdown(title[:120], inner)})
             elif path in ("/api/auth/signup", "/api/auth/login"):
                 if not _auth_allowed(ip):
                     self._json(429, {"error": "Too many attempts — wait a few minutes."})
                     return
                 _auth_record(ip)
                 payload = self._body_json()
+                fields = {k: payload.get(k, "") for k in ("email", "name", "password")}
+                if not all(isinstance(v, str) for v in fields.values()):
+                    raise ValueError("Email, name and password must be text.")
+                if len(fields["email"]) > 254 or len(fields["password"]) > 512:
+                    raise ValueError("Email or password is too long.")
                 if path.endswith("signup"):
-                    user = STORE.create_user(str(payload.get("email", "")),
-                                             str(payload.get("name", "")),
-                                             str(payload.get("password", "")))
+                    user = STORE.create_user(fields["email"], fields["name"],
+                                             fields["password"])
                 else:
-                    user = STORE.verify_user(str(payload.get("email", "")),
-                                             str(payload.get("password", "")))
+                    user = STORE.verify_user(fields["email"], fields["password"])
                     if not user:
                         self._json(401, {"error": "Email or password is wrong."})
                         return

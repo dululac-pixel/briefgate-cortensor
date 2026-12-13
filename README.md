@@ -1,7 +1,6 @@
 # BriefGate — hackathon brief auditor (Cortensor Hackathon #5)
 
-Paste a hackathon brief, get a builder's verdict — **Go / Watch / Kill**
-(internal verdict codes GAS / PANTAU / BUNUH) — before you spend weeks building. Deterministic tools
+Paste a hackathon brief, get a builder's verdict — **Go / Watch / Kill** — before you spend weeks building. Deterministic tools
 run **eleven checks** — prize rail, prize amounts, payout terms (lock /
 vesting / discretionary), entry fee, KYC timing (up front vs only at
 payout), eligibility restrictions, deadline (timezone required to pass),
@@ -71,7 +70,7 @@ It is a real service, not a demo form: landing page, free accounts
 (PBKDF2-hashed passwords, hashed session tokens, HttpOnly cookie),
 per-user saved audit history in SQLite with search/filter, full detail
 view, Markdown/JSON export, and five real example briefs that run live.
-Guests can audit without an account; logged-in audits are saved.
+Guests can audit without an account; guest history is in-memory and isolated per browser cookie, never shared across guests. Logged-in audits are saved.
 
 Endpoints: `GET /` (UI), `GET /healthz`, `POST /api/audit`
 `{"brief": "...", "title": "..."}`, `GET /api/sample?name=sample|cortensor|full|fee|kyc|nocrypto`,
@@ -87,13 +86,13 @@ See [DEPLOY-HOSTED.md](DEPLOY-HOSTED.md) for hosted deployment.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python briefgate.py sample-brief.md            # deterministic audit -> GAS
-.venv/bin/python briefgate.py examples/fee-brief.md      # expect BUNUH
-.venv/bin/python briefgate.py examples/kyc-upfront-brief.md  # expect PANTAU
+.venv/bin/python briefgate.py sample-brief.md            # deterministic audit -> GO
+.venv/bin/python briefgate.py examples/fee-brief.md      # expect KILL
+.venv/bin/python briefgate.py examples/kyc-upfront-brief.md  # expect WATCH
 .venv/bin/python briefgate.py sample-brief.md --json
 .venv/bin/python briefgate.py sample-brief.md --out-dir out/
 .venv/bin/python briefgate.py sample-brief.md --specialists  # 3-specialist split, offline
-.venv/bin/python -m unittest -v                          # 58 tests (46 audit + 12 web)
+.venv/bin/python -m unittest -v                          # 62 tests (46 audit + 16 web)
 ```
 
 ### Agent layer (real model)
@@ -108,7 +107,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Credentials come from the provider's environment variable (e.g.
 `CORTENSOR_API_KEY`, `GROQ_API_KEY`); never commit `.openminion/` or keys —
 both are in `.gitignore`. A real model-backed run was recorded 13 Dec 2026
-(Groq, `qwen/qwen3.8-27b`): see `REAL-RUN-20261213.txt` and `MULTI-REAL-20261213.txt` (partial).
+(Groq, `qwen/qwen3.8-27b`) on an earlier Cortensor-facts sample — not today's complete `sample-brief.md`: see `REAL-RUN-20261213.txt` and `MULTI-REAL-20261213.txt` (partial, 8 pass / 3 warn).
 The demo video and cover are submitted with the DoraHacks entry
 (binary assets are not in this text snapshot); `make_demo_video.py`
 re-renders the video from live tool output. Cortensor Portal was not tested: `setup --list-providers` shows it requires `CORTENSOR_API_KEY` (recommended model `oss-20b`) and no Portal credential is available in this workspace. For a credential-free
@@ -120,7 +119,7 @@ call tools, so it proves config/session plumbing only, not model quality.
 ## Sample output (verified 13 Dec 2026, openminion 0.1.26, Python 3.12.3)
 
 ```
-VERDICT: GAS — crypto prize named, no entry fee found; KYC only at payout/distribution
+VERDICT: GO — crypto prize named, no entry fee found; KYC only at payout/distribution
 Prize rails: COR
 Amounts: $1,150
 Deadline: Submission deadline: December 18, 2026 (Pacific Time)
@@ -150,15 +149,15 @@ Checks (11): 11 pass, 0 warn, 0 fail
   The official docs page still listed the
   deadline and submission-repository URL as TBD when re-read
   13 Dec 2026. Confirm both on the live listing before submitting —
-  BriefGate itself now verdicts an explicit TBD deadline PANTAU.
+  BriefGate itself now verdicts an explicit TBD deadline WATCH.
 
-- Rule-based extraction: unusual phrasing can be missed. A `GAS` verdict
+- Rule-based extraction: unusual phrasing can be missed. A `GO` verdict
   means "no red flag found in this text", not a guarantee — always confirm
   deadline, payout rail and KYC timing on the official page.
 - Negation must modify the fee itself ("no entry fee", "fee waived");
   "entry fee is not refundable" still counts as a fee. A token name
   counts as a prize rail only in a prize/payment sentence. An explicit
-  TBD or already-past deadline verdicts PANTAU, not GAS, as does a
+  TBD or already-past deadline verdicts WATCH, not GO, as does a
   strong eligibility restriction ("open only to US residents");
   routine exclusions (18+, sponsor employees) only warn. "Judges will
   be announced later" is not judging criteria, and an optional SDK is

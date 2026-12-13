@@ -8,8 +8,10 @@ base = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000").rstrip("/
 checks = []
 
 
-def get(path):
-    with urllib.request.urlopen(base + path, timeout=20) as r:
+def get(path, cookie=""):
+    req = urllib.request.Request(base + path,
+                                 headers={"Cookie": cookie} if cookie else {})
+    with urllib.request.urlopen(req, timeout=20) as r:
         return r.status, r.read().decode()
 
 
@@ -25,12 +27,13 @@ req = urllib.request.Request(
     data=json.dumps({"brief": sample, "title": "smoke"}).encode(),
     headers={"Content-Type": "application/json"})
 with urllib.request.urlopen(req, timeout=20) as r:
+    guest_cookie = r.headers.get("Set-Cookie", "").split(";")[0]
     data = json.loads(r.read())
-checks.append(("audit GAS", data["audit"]["verdict"] == "GAS"))
+checks.append(("audit GO", data["audit"]["verdict"] == "GO"))
 checks.append(("11 checks", len(data["audit"]["checks"]) == 11))
 checks.append(("multi-agent 11/11",
                data["multi_agent"]["coordinator"]["checks_covered"] == 11))
-status, body = get("/api/history")
+status, body = get("/api/history", guest_cookie)
 checks.append(("history recorded", len(json.loads(body)["history"]) >= 1))
 # Real account flow: signup -> saved audit -> workspace list
 import time as _time

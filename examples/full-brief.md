@@ -1,4 +1,4 @@
-# Example: complete brief (expect GAS, 11/11 checks pass)
+# Example: complete brief (expect GO, 11/11 checks pass)
 Open to all builders. Build with the OpenMinion Python SDK.
 Prizes paid in $COR equivalent, total pool $1,150, 100% liquid upfront.
 No entry fee. Identity checks only for prize distribution.

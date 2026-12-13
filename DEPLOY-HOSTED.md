@@ -27,5 +27,5 @@ live in SQLite (`BRIEFGATE_DB`, default `/tmp/briefgate.db` in the
 container); without a mounted volume they reset on redeploy/restart.
 Guest recent-history is in memory per instance. The upstream-issue panel is a
 dated record (13 Dec 2026), not a live GitHub feed — the service holds
-no GitHub credential. A GAS verdict means "no red flag found in this
+no GitHub credential. A GO verdict means "no red flag found in this
 text", not a guarantee.

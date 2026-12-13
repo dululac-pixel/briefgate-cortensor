@@ -12,14 +12,14 @@ import webapp
 class TestAuditPayload(unittest.TestCase):
     def test_sample_brief_gas_eleven_checks(self):
         out = webapp.audit_payload(webapp.sample_text("cortensor"), "Cortensor")
-        self.assertEqual(out["audit"]["verdict"], "GAS")
+        self.assertEqual(out["audit"]["verdict"], "GO")
         self.assertEqual(len(out["audit"]["checks"]), 11)
         self.assertTrue(out["multi_agent"]["coordinator"]["partition_complete"])
         self.assertEqual(out["multi_agent"]["coordinator"]["checks_covered"], 11)
 
     def test_fee_brief_bunuh_with_fail(self):
         out = webapp.audit_payload(webapp.sample_text("fee"))
-        self.assertEqual(out["audit"]["verdict"], "BUNUH")
+        self.assertEqual(out["audit"]["verdict"], "KILL")
         self.assertGreaterEqual(out["audit"]["check_summary"]["fail"], 1)
 
     def test_empty_brief_rejected(self):
@@ -31,12 +31,34 @@ class TestAuditPayload(unittest.TestCase):
             webapp.audit_payload("x" * (webapp.MAX_INPUT_BYTES + 1))
 
     def test_history_records_audit(self):
-        before = len(webapp.HISTORY.list())
-        webapp.audit_payload(webapp.sample_text("full"), "Full")
-        hist = webapp.HISTORY.list()
+        before = len(webapp.HISTORY.list("guest-a"))
+        webapp.audit_payload(webapp.sample_text("full"), "Full", guest_id="guest-a")
+        hist = webapp.HISTORY.list("guest-a")
         self.assertEqual(len(hist), before + 1)
         self.assertEqual(hist[0]["title"], "Full")
-        self.assertEqual(hist[0]["verdict"], "GAS")
+        self.assertEqual(hist[0]["verdict"], "GO")
+
+    def test_guest_history_is_isolated(self):
+        webapp.audit_payload(webapp.sample_text("full"), "Private title",
+                             guest_id="guest-private")
+        self.assertTrue(any(h["title"] == "Private title"
+                            for h in webapp.HISTORY.list("guest-private")))
+        self.assertFalse(any(h["title"] == "Private title"
+                             for h in webapp.HISTORY.list("guest-other")))
+        self.assertFalse(any(h["title"] == "Private title"
+                             for h in webapp.HISTORY.list()))
+
+    def test_title_must_be_text(self):
+        with self.assertRaises(ValueError):
+            webapp.audit_payload(webapp.sample_text("full"), title=123)
+
+    def test_report_payload_guard(self):
+        for bad in (None, [], {}, {"audit": []},
+                    {"audit": {"verdict": "GO", "why": "x",
+                               "check_summary": {"pass": "11"},
+                               "checks": []}}):
+            with self.assertRaises(ValueError):
+                webapp.report_markdown("T", bad)
 
 
 class TestHttpSurface(unittest.TestCase):
@@ -76,7 +98,7 @@ class TestHttpSurface(unittest.TestCase):
             headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=5) as r:
             data = json.loads(r.read())
-        self.assertEqual(data["audit"]["verdict"], "PANTAU")
+        self.assertEqual(data["audit"]["verdict"], "WATCH")
         self.assertEqual(set(data["multi_agent"]["specialists"]),
                          {"prize_agent", "risk_agent", "submission_agent"})
 
@@ -92,7 +114,18 @@ class TestHttpSurface(unittest.TestCase):
         _, body = self._get("/api/issues")
         data = json.loads(body)
         self.assertEqual(data["recorded"], "2026-12-13")
-        self.assertTrue(any(i["ref"] == "#1129" for i in data["issues"]))
+        by_ref = {i["ref"]: i for i in data["issues"]}
+        self.assertIn("Tool-only", by_ref["#1129"]["note"])
+        self.assertIn("exited 0", by_ref["#1130"]["note"])
+        self.assertTrue(by_ref["#808"]["url"].endswith("/issues/808"))
+
+    def test_non_object_json_rejected(self):
+        req = urllib.request.Request(
+            self.base + "/api/audit", data=b'["not", "an", "object"]',
+            headers={"Content-Type": "application/json"})
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(req, timeout=5)
+        self.assertEqual(ctx.exception.code, 400)
 
 
 if __name__ == "__main__":
@@ -159,18 +192,18 @@ class TestAccountsAndWorkspace(unittest.TestCase):
         status, data, _ = self._req("/api/audit", {
             "brief": webapp.sample_text("fee"), "title": "Fee brief"}, cookie=session)
         self.assertEqual(status, 200)
-        self.assertEqual(data["audit"]["verdict"], "BUNUH")
+        self.assertEqual(data["audit"]["verdict"], "KILL")
         self.assertIsNotNone(data["saved"])
         self.assertTrue(data["next_steps"])
         audit_id = data["saved"]["id"]
         # list + filter + detail with full result and markdown report
-        status, data, _ = self._req("/api/audits?verdict=BUNUH", cookie=session)
+        status, data, _ = self._req("/api/audits?verdict=KILL", cookie=session)
         self.assertEqual(len(data["audits"]), 1)
-        status, data, _ = self._req("/api/audits?verdict=GAS", cookie=session)
+        status, data, _ = self._req("/api/audits?verdict=GO", cookie=session)
         self.assertEqual(len(data["audits"]), 0)
         status, data, _ = self._req(f"/api/audits/{audit_id}", cookie=session)
         self.assertEqual(len(data["result"]["audit"]["checks"]), 11)
-        self.assertIn("BUNUH", data["report_markdown"])
+        self.assertIn("Verdict: Kill", data["report_markdown"])
         self.assertIn("entry", data["brief"].lower())
         # another user cannot read it
         _, _, cookie2 = self._req("/api/auth/signup", {

@@ -6,7 +6,7 @@ the bundled briefs (never hand-typed results). Narration is synthesized
 per segment so slide timing matches the voice track.
 """
 from __future__ import annotations
-import json, subprocess, sys, textwrap
+import hashlib, json, subprocess, sys, textwrap
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -31,11 +31,11 @@ def slide(title: str, body: str, path: Path) -> None:
     for raw in body.splitlines():
         for line in textwrap.wrap(raw, 96) or [""]:
             color = FG
-            if "[pass]" in line or line.startswith("VERDICT: GAS"):
+            if "[pass]" in line or line.startswith("VERDICT: GO"):
                 color = ACCENT
             elif "[warn]" in line:
                 color = WARN
-            elif "[fail]" in line or "BUNUH" in line:
+            elif "[fail]" in line or "KILL" in line:
                 color = FAIL
             d.text((48, y), line, font=font, fill=color)
             y += 30
@@ -65,10 +65,9 @@ def segments() -> list[tuple[str, str, str]]:
          "Deterministic tools collect the facts, and OpenMinion agents "
          "only narrate what the tools found."),
         ("Eleven checks, evidence attached",
-         "VERDICT: GO — crypto prize named, no entry fee,\n"
-         "KYC only at payout/distribution\n"
-         "Prize: $1,150 in $COR · Deadline Dec 18, 2026 (Pacific)\n"
-         "Checks (11): 11 pass, 0 warn, 0 fail\n" + checks,
+         f"VERDICT: {r['verdict']} — {r['why']}\n"
+         f"Checks (11): {r['check_summary']['pass']} pass, "
+         f"{r['check_summary']['warn']} warn, {r['check_summary']['fail']} fail\n" + checks,
          "Eleven checks run on every brief: prize rail, amounts, payout "
          "terms, entry fee, identity-check timing, eligibility, deadline "
          "with timezone, required stack, submission items, submission "
@@ -95,8 +94,8 @@ def segments() -> list[tuple[str, str, str]]:
          "exactly once. Specialists never vote a verdict into being; "
          "the deterministic verdict stands."),
         ("Red flags verdict themselves",
-         render(audit_brief(fee)).splitlines()[0].replace("VERDICT: BUNUH","VERDICT: KILL") + "\n\n"
-         + render(audit_brief(kyc)).splitlines()[0].replace("VERDICT: PANTAU","VERDICT: WATCH")
+         render(audit_brief(fee)).splitlines()[0] + "\n\n"
+         + render(audit_brief(kyc)).splitlines()[0]
          + "\n\nNegation is clause-scoped:\n"
          "'no entry fee' passes, 'fee waived for students;\n"
          "others pay' still fails.",
@@ -106,7 +105,7 @@ def segments() -> list[tuple[str, str, str]]:
          "waived for students while others pay still fails. Token names "
          "only count in a prize sentence, so score never matches COR."),
         ("Tested against its own traps",
-         "58 unit tests, all passing\n\n"
+         "62 unit tests, all passing\n\n"
          "- substring traps: score / together / solution\n"
          "- fee and KYC negation variants\n"
          "- TBD and past deadlines, missing timezone\n"
@@ -114,25 +113,30 @@ def segments() -> list[tuple[str, str, str]]:
          "- specialist partition: disjoint, complete\n"
          "- all-participants KYC, optional SDK,\n  judges announced later\n- prompt injection inside the brief\n"
          "  cannot flip the verdict",
-         "Fifty-eight unit tests cover the traps we found by attacking our own "
+         "Sixty-two unit tests cover the traps we found by attacking our own "
          "tool: substring false positives, negation variants, TBD and "
          "past deadlines, missing timezones, eligibility restrictions, "
          "payout locks, and the specialist partition. A prompt injection "
          "inside the brief cannot flip the verdict, because the tools are "
          "bound to the exact brief text and take no text argument."),
         ("Real model run, honest limits",
-         "Real model-backed run recorded 13 Dec 2026\n"
-         "Provider: Groq, model qwen/qwen3.8-27b\n"
-         "OpenMinion Agent + READ_ONLY tools\n\n"
-         "Rough edge found: embedding the raw brief in\n"
-         "the prompt breaks real-model turns.\n"
-         "Tool-only prompt then narrated\non a different model (see README).\n\n"
-         "Multi-agent real run: partial, recorded.\nCortensor Portal: not tested yet.",
+         "Recorded 13 Dec 2026 · Groq qwen/qwen3.8-27b\n"
+         "Input: earlier Cortensor-facts sample\n"
+         "(not today's complete sample brief)\n\n"
+         "Single-agent: narrated tool output, exit 0\n"
+         "Multi-agent: 8 pass, 3 warn — partial\n"
+         "prize + risk narrated; submission +\n"
+         "coordinator did not complete cleanly\n\n"
+         "Transcripts: REAL-RUN / MULTI-REAL\n"
+         "Cortensor Portal: not tested yet",
          "A real model-backed run is recorded in the repository: Groq, "
          "Qwen, with read-only OpenMinion tools narrating only tool facts. "
-         "Our roughest edge: embedding the raw brief in the prompt broke "
-         "real-model turns; a tool-only prompt then narrated on a different model, so that comparison does not isolate the cause. "
-         "A multi-agent real-model run is recorded too, partial and honest: two specialists narrated, two turns failed, and the deterministic verdict never depended on them. Cortensor Portal is not tested yet, and the README says so. BriefGate: "
+         "That recording used an earlier Cortensor-facts sample, not "
+         "today's complete sample brief, and the transcript says so. "
+         "The multi-agent run was partial: prize and risk narrated, "
+         "submission and coordinator did not complete cleanly, and the "
+         "deterministic verdict never depended on them. Cortensor Portal "
+         "is not tested yet, and the README says so. BriefGate: "
          "audit the brief before you build."),
     ]
 
@@ -142,9 +146,11 @@ def main() -> int:
     work.mkdir(exist_ok=True)
     parts = []
     for i, (title, body, narration) in enumerate(segments()):
-        png, mp3, mp4 = work / f"seg{i}.png", work / f"seg{i}.mp3", work / f"seg{i}.mp4"
+        png, mp4 = work / f"seg{i}.png", work / f"seg{i}.mp4"
         slide(title, body, png)
-        if not mp3.exists():  # cache: narration text is fixed per segment
+        digest = hashlib.sha256(narration.encode()).hexdigest()[:12]
+        mp3 = work / f"seg{i}-{digest}.mp3"  # narration change = new audio
+        if not mp3.exists():
             subprocess.run(["/opt/hatch/bin/tts", "speak", "--language", "en",
                             "--output", str(mp3), "--text-stdin"],
                            input=narration.encode(), check=True)
