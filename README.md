@@ -64,9 +64,20 @@ python3 smoke_hosted.py http://127.0.0.1:8000
 docker build -t briefgate . && docker run -p 8000:8000 briefgate
 ```
 
+It is a real service, not a demo form: landing page, free accounts
+(PBKDF2-hashed passwords, hashed session tokens, HttpOnly cookie),
+per-user saved audit history in SQLite with search/filter, full detail
+view, Markdown/JSON export, and five real example briefs that run live.
+Guests can audit without an account; logged-in audits are saved.
+
 Endpoints: `GET /` (UI), `GET /healthz`, `POST /api/audit`
 `{"brief": "...", "title": "..."}`, `GET /api/sample?name=cortensor|full|fee|kyc|nocrypto`,
-`GET /api/history`, `GET /api/issues`. History is in memory per instance.
+`POST /api/auth/signup|login|logout`, `GET /api/me`, `GET /api/audits`
+(search/filter), `GET|DELETE /api/audits/<id>`, `POST /api/report`,
+`GET /api/stats`, `GET /api/history`, `GET /api/issues`.
+Saved audits live in SQLite (`BRIEFGATE_DB` env, default `./briefgate.db`
+or `/tmp/briefgate.db` when the app dir is read-only); on a trial host
+without a volume that file is ephemeral across redeploys.
 See [DEPLOY-HOSTED.md](DEPLOY-HOSTED.md) for hosted deployment.
 
 ## Run
@@ -79,7 +90,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python briefgate.py sample-brief.md --json
 .venv/bin/python briefgate.py sample-brief.md --out-dir out/
 .venv/bin/python briefgate.py sample-brief.md --specialists  # 3-specialist split, offline
-.venv/bin/python -m unittest -v                          # 56 tests (46 audit + 10 web)
+.venv/bin/python -m unittest -v                          # 58 tests (46 audit + 12 web)
 ```
 
 ### Agent layer (real model)

@@ -32,6 +32,29 @@ checks.append(("multi-agent 11/11",
                data["multi_agent"]["coordinator"]["checks_covered"] == 11))
 status, body = get("/api/history")
 checks.append(("history recorded", len(json.loads(body)["history"]) >= 1))
+# Real account flow: signup -> saved audit -> workspace list
+import time as _time
+email = f"smoke-{int(_time.time())}@example.com"
+req = urllib.request.Request(
+    base + "/api/auth/signup",
+    data=json.dumps({"name": "Smoke", "email": email,
+                     "password": "smoke-password-1"}).encode(),
+    headers={"Content-Type": "application/json"})
+with urllib.request.urlopen(req, timeout=20) as r:
+    cookie = r.headers.get("Set-Cookie", "").split(";")[0]
+    checks.append(("signup session", r.status == 200 and "bg_session=" in cookie))
+req = urllib.request.Request(
+    base + "/api/audit",
+    data=json.dumps({"brief": sample, "title": "smoke saved"}).encode(),
+    headers={"Content-Type": "application/json", "Cookie": cookie})
+with urllib.request.urlopen(req, timeout=20) as r:
+    saved = json.loads(r.read()).get("saved")
+checks.append(("audit saved to workspace", bool(saved)))
+req = urllib.request.Request(base + "/api/audits", headers={"Cookie": cookie})
+with urllib.request.urlopen(req, timeout=20) as r:
+    audits = json.loads(r.read())["audits"]
+checks.append(("workspace lists saved audit",
+               any(a["title"] == "smoke saved" for a in audits)))
 
 failed = [name for name, ok in checks if not ok]
 for name, ok in checks:
