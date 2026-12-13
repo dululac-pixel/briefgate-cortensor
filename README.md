@@ -63,7 +63,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python briefgate.py sample-brief.md --json
 .venv/bin/python briefgate.py sample-brief.md --out-dir out/
 .venv/bin/python briefgate.py sample-brief.md --specialists  # 3-specialist split, offline
-.venv/bin/python -m unittest -v                          # 43 tests
+.venv/bin/python -m unittest -v                          # 45 tests
 ```
 
 ### Agent layer (real model)
@@ -131,7 +131,7 @@ Checks (11): 8 pass, 3 warn, 0 fail
   exit code 0. See `MULTI-REAL-20261213.txt`. That exit code was this
   application's own decision (maintainer feedback, 13 Dec 2026): the old
   code kept only `Agent.run(...).text`. BriefGate now keeps the structured
-  per-turn result (`run_state`/`metadata`/`stats`/`raw`), classifies each
+  per-turn result (`session_id`/`run_id`/`run_state`/`metadata`/`stats`/`raw`), classifies each
   turn from those fields only (never by matching reply text), prints the
   per-turn outcomes, and exits non-zero (4) when any turn is failed,
   waiting, or unverified. The deterministic

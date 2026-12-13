@@ -406,6 +406,16 @@ class TestStructuredTurnOutcomes(unittest.TestCase):
             session_id="briefgate-coordinator")])
         self.assertIn("session_id='briefgate-coordinator'", rendered)
 
+    def test_run_id_found_in_metadata_or_raw_not_unrelated_id(self):
+        # run_id may live in metadata/raw; an unrelated result.id is not
+        # a run identity and must not be recorded as one.
+        r = turn_record("a", _FakeResult(
+            run_state="done", run_id=None, metadata={"run_id": "meta-run"}))
+        self.assertEqual(r["run_id"], "meta-run")
+        r = turn_record("b", _FakeResult(
+            run_state="done", run_id=None, raw={"run_id": "raw-run"}))
+        self.assertEqual(r["run_id"], "raw-run")
+
 
 if __name__ == "__main__":
     unittest.main()

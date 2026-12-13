@@ -31,8 +31,12 @@
    embedded (delimited as untrusted data), gpt-oss-120b replied "could
    not safely update the task conditions" and gpt-oss-20b stopped with
    "closure judgment unavailable". Removing the brief from the prompt
-   (model sees tool output only) made the same workflow narrate
-   correctly. Suggestion: document a tool-only prompt pattern.
+   (model sees tool output only) then narrated correctly on
+   qwen/qwen3.8-27b. Model and prompt shape changed together, so this
+   does not prove document placement caused the failures, and the
+   tool-only pattern is not a universal workaround: evidence snippets
+   in tool output remain untrusted quoted data. Suggestion: document
+   the pattern with those bounds.
 
 ## NOT tested (no claims made)
 
@@ -50,7 +54,7 @@ Eleven deterministic checks partitioned across three specialist agents
 entry_fee/kyc_timing/eligibility; submission_agent: deadline/
 required_stack/submission_items/submission_channel/judging_criteria)
 plus a coordinator agent that merges slices and verifies 11/11 coverage.
-Partition is disjoint and complete, regression-tested (38 tests total).
+Partition is disjoint and complete, regression-tested (38 tests total at that pass; 45 now).
 A 4-agent run with the echo provider completed (exit 0, four sections) —
 plumbing only: echo does not call tools. A real-model 4-agent run on
 13 Dec 2026 (Groq qwen/qwen3.8-27b, after an ITPM rate-limit stop and
@@ -65,11 +69,11 @@ the rough edges above: UPSTREAM-ISSUE-DRAFT.md (not posted).
 `submission_channel` previously passed on a bare platform name in a
 markdown heading (evidence pointed at the title line). Channel evidence
 now requires a submit/via sentence and headings are never evidence.
-Regression-tested: 38 tests total, all passing.
+Regression-tested: 38 tests total at that pass, all passing (45 now).
 
 ## Depth pass 2 (13 Dec 2026, adversarial probe round)
 Six defects found by probing briefs the first pass had not tried, all
-fixed and regression-tested (38 tests total): "all participants must
+fixed and regression-tested (38 tests total at that pass; 45 now): "all participants must
 complete KYC before the hackathon" verdicts PANTAU (was GAS); a past
 deadline verdicts PANTAU and warns (was GAS with a warning only);
 deadline without a year warns; "judges will be announced later" no
@@ -83,3 +87,13 @@ Cortensor Portal: `setup --list-providers` shows cortensor-portal
 requires `CORTENSOR_API_KEY` (recommended model oss-20b); no Portal
 credential is available in this workspace, so Portal remains untested
 without a new credential — stated, not claimed.
+
+## Maintainer-feedback fix (13 Dec 2026, third pass)
+Exit code is this application's decision: every turn now keeps its
+structured result (`session_id`/`run_id`/`run_state`/`metadata`/`stats`/
+`raw`), classification reads structured fields only (no reply-string
+matching, no status = unverified), and any failed/waiting/unverified
+turn exits 4. The tool-only injection claim was softened as above.
+45 tests total, all passing. A clean 4-agent real-model narration and
+the structured-status mapping on a live post-fix run remain unproven;
+no new paid model run was made for this fix.

@@ -18,7 +18,7 @@
   "score/correct", `ETH` matched "together", `SOL` matched "solution" —
   a trophy-only brief scored GAS. Word boundaries, sentence-scoped
   negation ("no entry fee", "fee waived") and "upfront KYC dominates
-  payout KYC" are now regression-tested (43 tests).
+  payout KYC" are now regression-tested (45 tests).
 - **The echo/demo path is useful for plumbing but proves nothing about
   tools.** It echoes the prompt with exit 0. The brief's "real
   model-backed run" requirement makes a provider/Portal credential the
@@ -39,8 +39,11 @@
 - Rough edges found: embedding the raw brief in the prompt made real
   models fail OpenMinion's task-condition / closure checks
   (gpt-oss-120b: "could not safely update the task conditions";
-  gpt-oss-20b: closure judgment unavailable) — the tool-only prompt
-  fixed it. Groq free-tier TPM limits need request pacing.
+  gpt-oss-20b: closure judgment unavailable). The tool-only prompt
+  then narrated correctly on qwen/qwen3.8-27b — model and prompt shape
+  changed together, so that comparison does not prove document
+  placement caused the failures. Groq free-tier TPM limits need
+  request pacing.
 
 ## Depth pass (13 Dec 2026)
 - Five checks were too shallow next to the strongest entries. Eleven

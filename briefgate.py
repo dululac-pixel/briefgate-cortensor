@@ -463,7 +463,9 @@ def turn_record(name: str, result, session_id=None) -> dict:
         "agent": name,
         "text": _field(result, "text") or "",
         "session_id": recorded_session,
-        "run_id": _field(result, "run_id", "id"),
+        "run_id": (_field(result, "run_id")
+                   or _field(metadata, "run_id")
+                   or _field(raw, "run_id")),
         "status": status,
         "is_error": _field(result, "is_error"),
         "error": _jsonable(_field(result, "error")),
@@ -653,7 +655,9 @@ def main(argv=None):
             narration, records = run_agent(text, a.config)
             print("\n--- OpenMinion agent ---\n" + narration)
             print(render_turn_outcomes(records))
-            exit_code = aggregate_exit_code(records)
+            # max(): a later all-done layer must not mask an earlier
+            # failed/waiting/unverified layer in the same invocation.
+            exit_code = max(exit_code, aggregate_exit_code(records))
         except Exception as e:  # deterministic result above stays valid
             print(f"agent layer failed: {type(e).__name__}: {e}", file=sys.stderr)
             return 3
@@ -663,7 +667,9 @@ def main(argv=None):
             print("\n--- OpenMinion multi-agent ---\n" + narration)
             # Non-zero when any turn failed / is waiting / is unverified:
             # exit 0 must never claim a partial run succeeded.
-            exit_code = aggregate_exit_code(records)
+            # max(): a later all-done layer must not mask an earlier
+            # failed/waiting/unverified layer in the same invocation.
+            exit_code = max(exit_code, aggregate_exit_code(records))
         except Exception as e:  # deterministic result above stays valid
             print(f"multi-agent layer failed: {type(e).__name__}: {e}",
                   file=sys.stderr)
