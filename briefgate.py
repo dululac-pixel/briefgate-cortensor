@@ -439,8 +439,13 @@ def classify_turn(record: dict) -> str:
     return "unverified"  # no structured status: fail closed, never assume
 
 
-def turn_record(name: str, result) -> dict:
-    """Keep the structured per-turn result, not just its text."""
+def turn_record(name: str, result, session_id=None) -> dict:
+    """Keep the structured per-turn result, not just its text.
+
+    session_id is the id this application opened the Agent with; a
+    structured session id on the result (or its metadata/raw) wins when
+    present, because that is the recorded run/session identity.
+    """
     metadata = _field(result, "metadata")
     raw = _field(result, "raw")
     status = _field(result, "run_state", "status", "state")
@@ -450,9 +455,14 @@ def turn_record(name: str, result) -> dict:
         status = _field(raw, "run_state", "status", "state")
     if not isinstance(status, (str, type(None))):
         status = _field(status, "status", "state", "name") or repr(status)
+    recorded_session = (_field(result, "session_id", "sessionId")
+                        or _field(metadata, "session_id", "sessionId")
+                        or _field(raw, "session_id", "sessionId")
+                        or session_id)
     record = {
         "agent": name,
         "text": _field(result, "text") or "",
+        "session_id": recorded_session,
         "run_id": _field(result, "run_id", "id"),
         "status": status,
         "is_error": _field(result, "is_error"),
@@ -473,7 +483,8 @@ def aggregate_exit_code(records: list) -> int:
 def render_turn_outcomes(records: list) -> str:
     lines = ["--- turn outcomes (structured) ---"]
     lines += [f"{r['agent']}: {r['outcome']} "
-              f"(status={r['status']!r}, run_id={r['run_id']!r})"
+              f"(status={r['status']!r}, session_id={r.get('session_id')!r}, "
+              f"run_id={r['run_id']!r})"
               for r in records]
     return "\n".join(lines)
 
@@ -520,7 +531,7 @@ def run_agent(brief_text: str, config_path: str):
         session_id="briefgate", config_path=config_path) as agent:
         result = agent.run(
             "Audit the hackathon brief under review and explain the verdict.")
-        record = turn_record("agent", result)
+        record = turn_record("agent", result, session_id="briefgate")
         return record["text"], [record]
 
 
@@ -555,8 +566,10 @@ def run_multi_agent(brief_text: str, config_path: str):
             tools=[specialist_checks],
             session_id=f"briefgate-{agent_name}",
             config_path=config_path) as agent:
-            record = turn_record(agent_name, agent.run(
-                "Explain your specialist slice of the brief audit."))
+            record = turn_record(
+                agent_name,
+                agent.run("Explain your specialist slice of the brief audit."),
+                session_id=f"briefgate-{agent_name}")
             records.append(record)
             narrations[agent_name] = record["text"]
 
@@ -577,8 +590,10 @@ def run_multi_agent(brief_text: str, config_path: str):
         tools=[merged_audit],
         session_id="briefgate-coordinator",
         config_path=config_path) as agent:
-        record = turn_record("coordinator", agent.run(
-            "Coordinate the specialist audit and explain the verdict."))
+        record = turn_record(
+            "coordinator",
+            agent.run("Coordinate the specialist audit and explain the verdict."),
+            session_id="briefgate-coordinator")
         records.append(record)
         coordination = record["text"]
     parts = [f"--- {name} ---\n{text}" for name, text in narrations.items()]

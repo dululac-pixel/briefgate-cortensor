@@ -322,10 +322,12 @@ class _FakeResult:
     """Structured AgentRunResult stand-in: text + run_state/metadata/stats."""
 
     def __init__(self, text="ok", run_state=None, metadata=None,
-                 stats=None, raw=None, run_id="run-1", is_error=None):
+                 stats=None, raw=None, run_id="run-1", is_error=None,
+                 session_id=None):
         self.text, self.run_state, self.metadata = text, run_state, metadata
         self.stats, self.raw, self.run_id = stats, raw, run_id
         self.is_error = is_error
+        self.session_id = session_id
 
 
 class TestStructuredTurnOutcomes(unittest.TestCase):
@@ -379,6 +381,30 @@ class TestStructuredTurnOutcomes(unittest.TestCase):
         self.assertEqual(r["outcome"], "failed")
         self.assertIn("waiting", render_turn_outcomes(
             [turn_record("c", _FakeResult(run_state="waiting"))]))
+
+    def test_record_keeps_session_id_per_turn(self):
+        # Structured session id on the result wins over the id the app
+        # opened the Agent with; the app id is the fallback; metadata/raw
+        # session ids are honoured too. Every record carries the key.
+        r = turn_record("prize_agent", _FakeResult(
+            run_state="done", session_id="briefgate-prize_agent::conv:x"),
+            session_id="briefgate-prize_agent")
+        self.assertEqual(r["session_id"], "briefgate-prize_agent::conv:x")
+        r = turn_record("risk_agent", _FakeResult(run_state="done"),
+                        session_id="briefgate-risk_agent")
+        self.assertEqual(r["session_id"], "briefgate-risk_agent")
+        r = turn_record("a", _FakeResult(
+            run_state="done", metadata={"session_id": "meta-sess"}))
+        self.assertEqual(r["session_id"], "meta-sess")
+        r = turn_record("b", _FakeResult(
+            run_state="done", raw={"session_id": "raw-sess"}))
+        self.assertEqual(r["session_id"], "raw-sess")
+        r = turn_record("c", _FakeResult(run_state="done"))
+        self.assertIsNone(r["session_id"])
+        rendered = render_turn_outcomes([turn_record(
+            "coordinator", _FakeResult(run_state="waiting_user"),
+            session_id="briefgate-coordinator")])
+        self.assertIn("session_id='briefgate-coordinator'", rendered)
 
 
 if __name__ == "__main__":
