@@ -388,12 +388,15 @@ def render_specialists(m: dict) -> str:
 # A turn with no structured status is "unverified" (fail-closed), not done.
 _DONE = {"done", "completed", "complete", "success", "succeeded", "ok",
          "finished"}
-_WAITING = {"waiting", "waiting_user", "waiting_for_user", "clarification",
-            "needs_input", "needs_clarification", "pending_user"}
+_WAITING = {"waiting", "waiting_user", "waiting_for_user", "waiting_tool",
+            "clarification", "needs_input", "needs_clarification",
+            "pending_user", "needs_user", "awaiting_user",
+            "awaiting_user_decision", "job_pending"}
 _FAILED = {"failed", "failure", "error", "errored", "cancelled", "canceled",
-           "aborted"}
+           "aborted", "stopped", "blocked", "timeout", "act_closure_unverified"}
 _UNVERIFIED = {"unverified", "closure_unverified", "unverified_closure",
-               "unknown", "indeterminate"}
+               "unknown", "indeterminate", "active", "continue", "queued",
+               "running", "responding", "retry"}
 
 
 def _jsonable(value, _depth=0):
@@ -421,21 +424,58 @@ def _field(obj, *names):
     return None
 
 
+def _structured_status_values(*sources) -> list:
+    """Status-like values from structured result/metadata/raw mappings.
+
+    OpenMinion 0.1.26 can report run_state="completed" for a turn whose
+    metadata brain_status is waiting_user/error (run_state only becomes
+    failed when both brain states are error), and closure-unverified is
+    marked in structured outputs/error details. Those fields must win
+    over a completed run_state; reply text is never consulted.
+    """
+    keys = ("brain_status", "brain_working_status", "closure.verdict",
+            "closure_verdict", "closure_reason_code", "error_code", "code",
+            "run_state", "status", "state")
+    values = []
+    for source in sources:
+        if isinstance(source, dict):
+            for key in keys:
+                if source.get(key) is not None:
+                    values.append(source[key])
+            for nested_key in ("outputs", "error", "details", "metadata"):
+                nested = source.get(nested_key)
+                if isinstance(nested, dict):
+                    values.extend(_structured_status_values(nested))
+    return values
+
+
 def classify_turn(record: dict) -> str:
-    """done | waiting | failed | unverified, from structured fields only."""
+    """done | waiting | failed | unverified, from structured fields only.
+
+    Precedence is fail-closed: any structured failed/unverified/waiting
+    signal beats a completed/done run_state.
+    """
     if record.get("is_error") is True or record.get("error"):
         return "failed"
-    status = record.get("status")
-    if isinstance(status, str):
-        s = status.strip().lower().replace("-", "_").replace(" ", "_")
-        if s in _DONE:
-            return "done"
-        if s in _WAITING:
-            return "waiting"
-        if s in _FAILED:
-            return "failed"
-        if s in _UNVERIFIED:
-            return "unverified"
+    values = [record.get("status")]
+    values.extend(record.get("structured_statuses") or [])
+    values.extend(_structured_status_values(record.get("metadata"),
+                                            record.get("raw")))
+    outcomes = set()
+    for status in values:
+        if isinstance(status, str):
+            s = status.strip().lower().replace("-", "_").replace(" ", "_")
+            if s in _DONE:
+                outcomes.add("done")
+            elif s in _WAITING:
+                outcomes.add("waiting")
+            elif s in _FAILED:
+                outcomes.add("failed")
+            elif s in _UNVERIFIED:
+                outcomes.add("unverified")
+    for outcome in ("failed", "unverified", "waiting", "done"):
+        if outcome in outcomes:
+            return outcome
     return "unverified"  # no structured status: fail closed, never assume
 
 
@@ -467,6 +507,9 @@ def turn_record(name: str, result, session_id=None) -> dict:
                    or _field(metadata, "run_id")
                    or _field(raw, "run_id")),
         "status": status,
+        "structured_statuses": _structured_status_values(
+            metadata if isinstance(metadata, dict) else {},
+            raw if isinstance(raw, dict) else {}),
         "is_error": _field(result, "is_error"),
         "error": _jsonable(_field(result, "error")),
         "metadata": _jsonable(metadata),

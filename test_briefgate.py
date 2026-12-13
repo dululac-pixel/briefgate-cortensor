@@ -416,6 +416,28 @@ class TestStructuredTurnOutcomes(unittest.TestCase):
             run_state="done", run_id=None, raw={"run_id": "raw-run"}))
         self.assertEqual(r["run_id"], "raw-run")
 
+    def test_real_openminion_metadata_status_beats_completed_run_state(self):
+        # OpenMinion 0.1.26 shape: run_state can read "completed" while
+        # metadata brain_status is waiting_user/error; closure-unverified
+        # is structured outputs/error data. None may exit 0 as done.
+        waiting = turn_record("coordinator", _FakeResult(
+            run_state="completed",
+            metadata={"brain_status": "waiting_user",
+                      "brain_working_status": "waiting_user"}))
+        self.assertEqual(waiting["outcome"], "waiting")
+        failed = turn_record("a", _FakeResult(
+            run_state="completed", metadata={"brain_status": "error"}))
+        self.assertEqual(failed["outcome"], "failed")
+        unverified = turn_record("submission_agent", _FakeResult(
+            run_state="completed",
+            raw={"metadata": {"outputs": {"closure.verdict": "unverified"}}}))
+        self.assertEqual(unverified["outcome"], "unverified")
+        done = turn_record("prize_agent", _FakeResult(
+            run_state="completed", metadata={"brain_status": "done"}))
+        self.assertEqual(done["outcome"], "done")
+        self.assertNotEqual(
+            aggregate_exit_code([done, waiting, unverified]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

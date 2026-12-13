@@ -25,7 +25,7 @@
   gating item for the demo — plan for it on day one.
 - **Actionable feedback for OpenMinion/Cortensor:** (1) mark echo replies
   as demo in-band (already tracked upstream as openminion#808; our
-  0.1.26 re-verification is ready to add as a comment); (2) document
+  0.1.26 re-verification posted as a comment 13 Dec 2026); (2) document
   the tool-only prompt pattern for document-audit agents; (3) a one-command quickstart showing tool registration +
   `READ_ONLY` scope would shorten first-run debugging; (4) publish the
   Hackathon #5 submission repository URL and final deadline on the docs

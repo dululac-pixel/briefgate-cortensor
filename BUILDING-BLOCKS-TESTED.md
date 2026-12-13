@@ -63,7 +63,7 @@ submission_agent hit "closure judgment unavailable", coordinator hit
 the canned task-conditions reply, exit code still 0
 (MULTI-REAL-20261213.txt). Clean 4-agent narration remains a stated
 limitation in the README. Upstream issue draft covering
-the rough edges above: UPSTREAM-ISSUE-DRAFT.md (not posted).
+the rough edges above: UPSTREAM-ISSUE-DRAFT.md; items 1/3/5 were posted 13 Dec 2026 and the maintainer replied the same day (see below).
 
 ## Evidence-quality fix (13 Dec 2026, second pass)
 `submission_channel` previously passed on a bare platform name in a
@@ -82,7 +82,7 @@ required_stack; strong eligibility restrictions ("open only to US
 residents") verdict PANTAU while routine exclusions only warn.
 Upstream duplicate check 13 Dec 2026: the echo-provider finding is a
 duplicate of openminion/openminion#808 (re-verification comment ready,
-not posted); the doctor --json finding was withdrawn (above).
+posted as a comment 13 Dec 2026); the doctor --json finding was withdrawn (above).
 Cortensor Portal: `setup --list-providers` shows cortensor-portal
 requires `CORTENSOR_API_KEY` (recommended model oss-20b); no Portal
 credential is available in this workspace, so Portal remains untested

@@ -1,4 +1,4 @@
-# Upstream issue pack — OpenMinion (NOT POSTED, waiting ACC bos)
+# Upstream issue pack — OpenMinion (items 1/3/5 POSTED 13 Dec 2026; maintainer replied same day; follow-up data replies prepared, not yet posted)
 
 Target repo: https://github.com/OpenMinion/openminion (official repo per
 the PyPI project page). Duplicate check done 13 Dec 2026 against the
@@ -43,7 +43,7 @@ claim does not reproduce in this configuration, so this issue must
 not be posted. If it recurs, capture the exact invocation and config
 first.
 
-## Item 3 — Document the tool-only prompt pattern (ready to post)
+## Item 3 — Document the tool-only prompt pattern (POSTED 13 Dec 2026; maintainer replied, follow-up prepared)
 
 Title: `[0.1.26] Embedding a document in the prompt fails task-condition/closure checks on real models — document tool-only prompt pattern`
 
@@ -97,7 +97,7 @@ Note before posting: this is a Cortensor docs page, not necessarily
 the openminion repo. Confirm which tracker owns it; posting it to
 the wrong repo wastes the report.
 
-## Item 5 — Partial multi-agent failure exits 0 (ready to post)
+## Item 5 — Partial multi-agent failure exits 0 (POSTED 13 Dec 2026 as openminion#1130 per maintainer reply; follow-up prepared)
 
 Title: `[0.1.26] Multi-agent run with two failed turns (closure judgment unavailable + canned task-conditions reply) still exits 0`
 
