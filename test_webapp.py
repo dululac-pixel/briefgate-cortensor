@@ -84,7 +84,7 @@ class TestHttpSurface(unittest.TestCase):
     def test_homepage_is_product_ui(self):
         status, body = self._get("/")
         self.assertEqual(status, 200)
-        for marker in ("BriefGate", "Paste the brief", "Run the 11 checks",
+        for marker in ("BriefGate", "Paste the brief", "Run the scan",
                        "Multi-agent split", "My workspace",
                        "Real examples", "How it works",
                        "Create free account", "Upstream status"):
