@@ -1,0 +1,57 @@
+BriefGate multi-agent real model run — 13 Dec 2026
+Provider: Groq (free tier)  Model: qwen/qwen3.8-27b  Runtime: OpenMinion 0.1.26, Python 3.12.3
+Command: python briefgate.py sample-brief.md --multi-agent (provider config groq)
+Result: PARTIAL — prize_agent and risk_agent narrated correctly from tool output;
+submission_agent returned 'closure judgment unavailable' and coordinator returned
+the canned task-conditions reply. Process exit code was 0 despite those two
+failed turns. An earlier attempt the same morning hit Groq free-tier ITPM
+rate limits. This transcript is recorded as-is; it does not claim a clean
+4-agent narration.
+----------------------------------------------------------------
+VERDICT: GAS — crypto prize named, no entry fee found; KYC only at payout/distribution
+Prize rails: COR
+Amounts: $1,150, $500, $300, $200, $100, $50
+Deadline: Submission deadline: December 18, 2026 (Pacific Time)
+Entry fee patterns: none (negated: none; free stated: False)
+KYC at payout: True | KYC upfront: False
+Submission items: public repository, README, demo video, pull request, building blocks note, what we learned note
+Warning: part of the prize may be locked/staked — read payout terms
+Checks (11): 8 pass, 3 warn, 0 fail
+  [pass] prize_rail: Prizes are stated in USD value and paid in $COR equivalent.
+  [pass] prize_amounts: Total proposed prize pool: $1,150.
+  [warn] payout_terms: 50% liquid $COR upfront, 50% one-month staking lock. | fix: part of the prize may be locked or discretionary — price that in
+  [pass] entry_fee: no entry-fee pattern found in brief
+  [pass] kyc_timing: Cortensor may require identity or eligibility checks for prize distribution.
+  [warn] eligibility: no evidence in brief | fix: eligibility not stated — confirm region/age/team rules
+  [pass] deadline: Submission deadline: December 18, 2026 (Pacific Time)
+  [pass] required_stack: Build a small, working agent with the OpenMinion 0.1 Python SDK.
+  [pass] submission_items: public repository, README, demo video, pull request, building blocks note, what we learned note
+  [pass] submission_channel: Submit a PR linking a public source repository and README with setup and run instructions,
+  [warn] judging_criteria: no evidence in brief | fix: judging criteria not named — build to the brief, not a guess
+
+--- OpenMinion multi-agent ---
+--- prize_agent ---
+openminion: **Prize & Payout Check — Brief Audit**
+- Prize presentation: Pass — prizes are stated in USD value and paid in $COR equivalent.
+- Prize amounts: Pass — total proposed prize pool is $1,150.
+- Payout terms: Warn — 50% is liquid $COR upfront and 50% has a one-month staking lock.
+
+**Worst status:** warn
+
+Because part of the prize may be locked or discretionary, that risk should be priced in.
+
+--- risk_agent ---
+openminion: My risk slice of the brief audit comes back at **warn**, with one finding worth flagging:
+
+- **entry_fee — pass:** No entry-fee pattern appears in the brief, so there's no payment barrier to flag.
+- **kyc_timing — pass:** The only identity-related note is that "Cortensor may require identity or eligibility checks for prize distribution," which is handled at payout and doesn't create a timing risk.
+- **eligibility — warn:** The brief never states eligibility rules, so I can't verify region/age/team restrictions. **Fix:** confirm the region, age, and team eligibility rules in the brief.
+
+Overall, the entry path is clean on fees and identity timing, but the missing eligibility statement is the one gap I'd want closed before sign-off.
+
+--- submission_agent ---
+openminion: [act] closure judgment unavailable; turn marked unverified and stopped. Inspect the closure judge before retrying; earlier tool side effects may exist.
+
+--- coordinator ---
+openminion: I could not safely update the task conditions. Please restate the current task and its required conditions.
+[exit code: 0]

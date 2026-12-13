@@ -1,0 +1,141 @@
+# BriefGate — hackathon brief auditor (Cortensor Hackathon #5)
+
+![BriefGate cover](cover.jpg)
+
+Paste a hackathon brief, get a builder's verdict — **GAS / PANTAU / BUNUH**
+(go / watch / kill) — before you spend weeks building. Deterministic tools
+run **eleven checks** — prize rail, prize amounts, payout terms (lock /
+vesting / discretionary), entry fee, KYC timing (up front vs only at
+payout), eligibility restrictions, deadline (timezone required to pass),
+required stack, submission items, submission channel and judging
+criteria — each with an evidence snippet copied from the brief and a fix
+when it warns or fails. The OpenMinion 0.1 Python SDK is the agent
+runtime: three specialist agents (prize / risk / submission) each own a
+disjoint slice of the eleven checks, a coordinator agent merges their
+slices, and every agent narrates only read-only `@tool` output without
+inventing facts.
+
+## Why this design
+
+The model never supplies facts. Code collects them; the model only explains
+them. The tools take no text argument — they close over the exact brief the
+user supplied — so neither the model nor a prompt injection inside the
+brief can substitute different text to audit. The raw brief is not put
+in the prompt at all: the model only ever sees tool output, which
+includes short evidence snippets quoted from the brief — the agent
+instructions tell the model to treat those snippets as untrusted
+quoted data, never as instructions. Every check returns
+`status / evidence / fix`, and `--out-dir` writes `facts.json` + `report.md`
+so a reviewer can verify the verdict against what the tools actually saw.
+
+## OpenMinion SDK workflow
+
+```
+brief file -> audit_brief()  (deterministic, 11 checks, offline-tested)
+                    |  verdict + checks + evidence
+        +-----------+-----------+
+        v           v           v
+   prize_agent  risk_agent  submission_agent   (specialists, disjoint slices)
+        +-----------+-----------+
+                    v
+             coordinator agent  (merges slices, verifies 11/11 covered)
+                    |
+                    v
+        plain-language narration of tool output only
+```
+
+Building blocks exercised: agent execution, tools, permissions
+(`READ_ONLY` scope), sessions, provider configuration, multi-agent
+specialist/coordinator split (deterministic partition regression-tested;
+4-agent echo plumbing run recorded — see limitations). See
+[BUILDING-BLOCKS-TESTED.md](BUILDING-BLOCKS-TESTED.md) and
+[WHAT-WE-LEARNED.md](WHAT-WE-LEARNED.md).
+
+## Run
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python briefgate.py sample-brief.md            # deterministic audit -> GAS
+.venv/bin/python briefgate.py examples/fee-brief.md      # expect BUNUH
+.venv/bin/python briefgate.py examples/kyc-upfront-brief.md  # expect PANTAU
+.venv/bin/python briefgate.py sample-brief.md --json
+.venv/bin/python briefgate.py sample-brief.md --out-dir out/
+.venv/bin/python briefgate.py sample-brief.md --specialists  # 3-specialist split, offline
+.venv/bin/python -m unittest -v                          # 38 tests
+```
+
+### Agent layer (real model)
+
+```bash
+.venv/bin/openminion setup --list-providers              # no network
+.venv/bin/openminion setup --provider cortensor-portal   # or groq / openrouter / ollama
+.venv/bin/python briefgate.py sample-brief.md --agent
+.venv/bin/python briefgate.py sample-brief.md --multi-agent  # 3 specialists + coordinator
+```
+
+Credentials come from the provider's environment variable (e.g.
+`CORTENSOR_API_KEY`, `GROQ_API_KEY`); never commit `.openminion/` or keys —
+both are in `.gitignore`. A real model-backed run was recorded 13 Dec 2026
+(Groq, `qwen/qwen3.8-27b`): see `REAL-RUN-20261213.txt`, `MULTI-REAL-20261213.txt` (partial) and
+`demo-final.mp4`. Cortensor Portal was not tested: `setup --list-providers` shows it requires `CORTENSOR_API_KEY` (recommended model `oss-20b`) and no Portal credential is available in this workspace. For a credential-free
+plumbing check,
+`.venv/bin/openminion config init --provider echo` works, but echo mode is
+labelled demo by OpenMinion itself: it echoes the prompt and does **not**
+call tools, so it proves config/session plumbing only, not model quality.
+
+## Sample output (verified 13 Dec 2026, openminion 0.1.26, Python 3.12.3)
+
+```
+VERDICT: GAS — crypto prize named, no entry fee found; KYC only at payout/distribution
+Prize rails: COR
+Amounts: $1,150, $500, $300, $200, $100, $50
+Deadline: Submission deadline: December 18, 2026 (Pacific Time)
+Entry fee patterns: none (negated: none; free stated: False)
+KYC at payout: True | KYC upfront: False
+Submission items: public repository, README, demo video, pull request, building blocks note, what we learned note
+Warning: part of the prize may be locked/staked — read payout terms
+Checks (11): 8 pass, 3 warn, 0 fail
+  [pass] prize_rail: Prizes are stated in USD value and paid in $COR equivalent.
+  [warn] payout_terms: 50% liquid $COR upfront, 50% one-month staking lock. | fix: ...
+  [warn] eligibility: no evidence in brief | fix: eligibility not stated ...
+  [warn] judging_criteria: no evidence in brief | fix: judging criteria not named ...
+  ...
+```
+
+## Limitations (honest)
+
+- `sample-brief.md` carries the DoraHacks listing's dates (deadline
+  18 Dec 2026 Pacific Time); the official docs page still listed the
+  deadline and submission-repository URL as TBD when re-read
+  13 Dec 2026. Confirm both on the live listing before submitting —
+  BriefGate itself now verdicts an explicit TBD deadline PANTAU.
+
+- Rule-based extraction: unusual phrasing can be missed. A `GAS` verdict
+  means "no red flag found in this text", not a guarantee — always confirm
+  deadline, payout rail and KYC timing on the official page.
+- Negation must modify the fee itself ("no entry fee", "fee waived");
+  "entry fee is not refundable" still counts as a fee. A token name
+  counts as a prize rail only in a prize/payment sentence. An explicit
+  TBD or already-past deadline verdicts PANTAU, not GAS, as does a
+  strong eligibility restriction ("open only to US residents");
+  routine exclusions (18+, sponsor employees) only warn. "Judges will
+  be announced later" is not judging criteria, and an optional SDK is
+  not a required stack.
+- Multi-agent narration with a real model is only partially recorded:
+  on 13 Dec 2026 (Groq `qwen/qwen3.8-27b`) prize_agent and risk_agent
+  narrated their slices correctly from tool output, but
+  submission_agent returned "closure judgment unavailable" and the
+  coordinator returned the canned task-conditions reply — with process
+  exit code 0. See `MULTI-REAL-20261213.txt`. The deterministic
+  specialist split is fully tested offline and the single-agent
+  real-model run is recorded cleanly; a clean 4-agent narration still
+  needs a retry outside free-tier rate limits.
+- `--out-dir` overwrites `facts.json`/`report.md` in that directory.
+- Input is capped at 200 KB; the deterministic tool audits the full
+  supplied text and the model only narrates its output.
+- AI-assisted development was used, as allowed by the brief; the builder
+  can explain and demonstrate the project.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Dependency: `openminion==0.1.26` (Apache-2.0).
