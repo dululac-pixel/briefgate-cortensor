@@ -78,6 +78,12 @@ Body:
 > tool output are labelled untrusted quoted data. It is also the
 > safer pattern against prompt injection from the document itself.
 
+Correction after maintainer reply (13 Dec 2026): the comparison above
+changed model and prompt shape together, so it does not prove document
+placement caused the failures; the tool-only pattern is not a universal
+workaround and evidence snippets in tool output remain untrusted quoted
+data. Follow-up reply prepared with the recorded facts.
+
 ## Item 4 — Hackathon #5 docs TBD (ready to post, confirm target repo)
 
 Title: `[docs] Hackathon #5 page: submission repository URL "will be added before kickoff" and deadline TBD, while DoraHacks listing has concrete dates`

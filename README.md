@@ -1,7 +1,5 @@
 # BriefGate — hackathon brief auditor (Cortensor Hackathon #5)
 
-![BriefGate cover](cover.jpg)
-
 Paste a hackathon brief, get a builder's verdict — **GAS / PANTAU / BUNUH**
 (go / watch / kill) — before you spend weeks building. Deterministic tools
 run **eleven checks** — prize rail, prize amounts, payout terms (lock /
@@ -78,8 +76,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Credentials come from the provider's environment variable (e.g.
 `CORTENSOR_API_KEY`, `GROQ_API_KEY`); never commit `.openminion/` or keys —
 both are in `.gitignore`. A real model-backed run was recorded 13 Dec 2026
-(Groq, `qwen/qwen3.8-27b`): see `REAL-RUN-20261213.txt`, `MULTI-REAL-20261213.txt` (partial) and
-`demo-final.mp4`. Cortensor Portal was not tested: `setup --list-providers` shows it requires `CORTENSOR_API_KEY` (recommended model `oss-20b`) and no Portal credential is available in this workspace. For a credential-free
+(Groq, `qwen/qwen3.8-27b`): see `REAL-RUN-20261213.txt` and `MULTI-REAL-20261213.txt` (partial).
+The demo video and cover are submitted with the DoraHacks entry
+(binary assets are not in this text snapshot); `make_demo_video.py`
+re-renders the video from live tool output. Cortensor Portal was not tested: `setup --list-providers` shows it requires `CORTENSOR_API_KEY` (recommended model `oss-20b`) and no Portal credential is available in this workspace. For a credential-free
 plumbing check,
 `.venv/bin/openminion config init --provider echo` works, but echo mode is
 labelled demo by OpenMinion itself: it echoes the prompt and does **not**

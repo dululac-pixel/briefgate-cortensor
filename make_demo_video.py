@@ -106,7 +106,7 @@ def segments() -> list[tuple[str, str, str]]:
          "waived for students while others pay still fails. Token names "
          "only count in a prize sentence, so score never matches COR."),
         ("Tested against its own traps",
-         "38 unit tests, all passing\n\n"
+         "46 unit tests, all passing\n\n"
          "- substring traps: score / together / solution\n"
          "- fee and KYC negation variants\n"
          "- TBD and past deadlines, missing timezone\n"
@@ -114,7 +114,7 @@ def segments() -> list[tuple[str, str, str]]:
          "- specialist partition: disjoint, complete\n"
          "- all-participants KYC, optional SDK,\n  judges announced later\n- prompt injection inside the brief\n"
          "  cannot flip the verdict",
-         "Thirty-eight unit tests cover the traps we found by attacking our own "
+         "Forty-six unit tests cover the traps we found by attacking our own "
          "tool: substring false positives, negation variants, TBD and "
          "past deadlines, missing timezones, eligibility restrictions, "
          "payout locks, and the specialist partition. A prompt injection "
@@ -126,13 +126,13 @@ def segments() -> list[tuple[str, str, str]]:
          "OpenMinion Agent + READ_ONLY tools\n\n"
          "Rough edge found: embedding the raw brief in\n"
          "the prompt breaks real-model turns.\n"
-         "Tool-only prompts fixed it.\n\n"
+         "Tool-only prompt then narrated\non a different model (see README).\n\n"
          "Multi-agent real run: partial, recorded.\nCortensor Portal: not tested yet.",
          "A real model-backed run is recorded in the repository: Groq, "
          "Qwen, with read-only OpenMinion tools narrating only tool facts. "
          "Our roughest edge: embedding the raw brief in the prompt broke "
-         "real-model turns, and a tool-only prompt fixed it. Cortensor "
-         "A multi-agent real-model run is recorded too, partial and honest: two specialists narrated, two turns failed, and the deterministic verdict never depended on them. Portal is not tested yet, and the README says so. BriefGate: "
+         "real-model turns; a tool-only prompt then narrated on a different model, so that comparison does not isolate the cause. "
+         "A multi-agent real-model run is recorded too, partial and honest: two specialists narrated, two turns failed, and the deterministic verdict never depended on them. Cortensor Portal is not tested yet, and the README says so. BriefGate: "
          "audit the brief before you build."),
     ]
 

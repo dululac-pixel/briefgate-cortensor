@@ -1,6 +1,6 @@
 # Demo video script (1–5 min) — BriefGate
 
-Status: FINAL `demo-final.mp4` (177s, 1280x720, h264+aac) with spoken
+Status: FINAL `demo-final.mp4` (176s, 1280x720, h264+aac) with spoken
 English narration, rendered by `make_demo_video.py` from live
 `audit_brief()` / `specialist_audit()` output on the bundled briefs —
 slides are never hand-typed results. Segments: problem, eleven checks
