@@ -9,8 +9,12 @@ submission channel and judging criteria — each with an evidence snippet
 copied from the brief. Three specialist agents (prize / risk / submission)
 each own a disjoint slice of the eleven checks; a coordinator agent merges
 their slices and narrates only tool output. Every tool is read-only and
-bound by closure to the exact brief text the user supplied, so a model (or
-a prompt injection inside the brief) cannot substitute different text.
+bound by closure to the exact brief text the user supplied, so the model
+cannot substitute different text to audit. That does NOT make the design
+injection-proof: evidence snippets inside tool output are still untrusted
+quoted data from the brief, so they are bounded, labelled untrusted in the
+agent instructions, and tool permission is explicit READ_ONLY. The
+deterministic verdict, not the narration, is the source of truth.
 Echo provider works credential-free for plumbing checks (labelled demo);
 it is NOT a real model-backed run.
 """
@@ -375,7 +379,106 @@ def render_specialists(m: dict) -> str:
     return "\n".join(lines)
 
 
-def run_agent(brief_text: str, config_path: str) -> str:
+# --- Structured per-turn outcomes (maintainer feedback, 13 Dec 2026) ---
+# The exit code is THIS application's decision. Earlier versions kept only
+# Agent.run(...).text and returned 0 when no exception escaped, so a run
+# with failed/waiting turns still exited 0. Now every turn keeps its
+# structured result (run_state / metadata / stats / raw) and is classified
+# from those structured fields ONLY -- never by string-matching reply text.
+# A turn with no structured status is "unverified" (fail-closed), not done.
+_DONE = {"done", "completed", "complete", "success", "succeeded", "ok",
+         "finished"}
+_WAITING = {"waiting", "waiting_user", "waiting_for_user", "clarification",
+            "needs_input", "needs_clarification", "pending_user"}
+_FAILED = {"failed", "failure", "error", "errored", "cancelled", "canceled",
+           "aborted"}
+_UNVERIFIED = {"unverified", "closure_unverified", "unverified_closure",
+               "unknown", "indeterminate"}
+
+
+def _jsonable(value, _depth=0):
+    """Best-effort bounded JSON-able copy of a structured result field."""
+    if _depth > 4:
+        return repr(value)[:500]
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value[:2000] if isinstance(value, str) else value
+    if isinstance(value, dict):
+        return {str(k): _jsonable(v, _depth + 1)
+                for k, v in list(value.items())[:50]}
+    if isinstance(value, (list, tuple)):
+        return [_jsonable(v, _depth + 1) for v in list(value)[:50]]
+    if hasattr(value, "__dict__"):
+        return _jsonable(vars(value), _depth + 1)
+    return repr(value)[:500]
+
+
+def _field(obj, *names):
+    for name in names:
+        if isinstance(obj, dict) and obj.get(name) is not None:
+            return obj[name]
+        if not isinstance(obj, dict) and getattr(obj, name, None) is not None:
+            return getattr(obj, name)
+    return None
+
+
+def classify_turn(record: dict) -> str:
+    """done | waiting | failed | unverified, from structured fields only."""
+    if record.get("is_error") is True or record.get("error"):
+        return "failed"
+    status = record.get("status")
+    if isinstance(status, str):
+        s = status.strip().lower().replace("-", "_").replace(" ", "_")
+        if s in _DONE:
+            return "done"
+        if s in _WAITING:
+            return "waiting"
+        if s in _FAILED:
+            return "failed"
+        if s in _UNVERIFIED:
+            return "unverified"
+    return "unverified"  # no structured status: fail closed, never assume
+
+
+def turn_record(name: str, result) -> dict:
+    """Keep the structured per-turn result, not just its text."""
+    metadata = _field(result, "metadata")
+    raw = _field(result, "raw")
+    status = _field(result, "run_state", "status", "state")
+    if status is None:
+        status = _field(metadata, "run_state", "status", "state")
+    if status is None:
+        status = _field(raw, "run_state", "status", "state")
+    if not isinstance(status, (str, type(None))):
+        status = _field(status, "status", "state", "name") or repr(status)
+    record = {
+        "agent": name,
+        "text": _field(result, "text") or "",
+        "run_id": _field(result, "run_id", "id"),
+        "status": status,
+        "is_error": _field(result, "is_error"),
+        "error": _jsonable(_field(result, "error")),
+        "metadata": _jsonable(metadata),
+        "stats": _jsonable(_field(result, "stats", "statistics", "usage")),
+        "raw": _jsonable(raw),
+    }
+    record["outcome"] = classify_turn(record)
+    return record
+
+
+def aggregate_exit_code(records: list) -> int:
+    """0 only when every turn is done; 4 when any turn is not."""
+    return 0 if records and all(r["outcome"] == "done" for r in records) else 4
+
+
+def render_turn_outcomes(records: list) -> str:
+    lines = ["--- turn outcomes (structured) ---"]
+    lines += [f"{r['agent']}: {r['outcome']} "
+              f"(status={r['status']!r}, run_id={r['run_id']!r})"
+              for r in records]
+    return "\n".join(lines)
+
+
+def run_agent(brief_text: str, config_path: str):
     """OpenMinion Agent layer: tools do the fact work, model narrates.
 
     Tools take no text argument: they close over the user's exact brief, so
@@ -397,10 +500,14 @@ def run_agent(brief_text: str, config_path: str) -> str:
         return json.dumps(audit_brief(brief_text)["submission_items_named"])
 
     # The raw brief is NOT put in the prompt: the model only ever sees
-    # tool output, so brief text cannot act as prompt injection. (An
+    # tool output. That reduces the injection surface but does not remove
+    # it -- evidence snippets in tool output remain untrusted quoted data,
+    # bounded in length, with explicit READ_ONLY tool permission. (An
     # earlier version embedded the brief delimited as untrusted data;
-    # real-model runs 13 Dec 2026 then failed OpenMinion's task-condition
-    # / closure checks, while this tool-only prompt narrated correctly.)
+    # real-model runs 13 Dec 2026 then failed task-condition / closure
+    # checks on gpt-oss models, while this tool-only prompt narrated
+    # correctly on qwen -- model also changed, so that comparison does
+    # not isolate document placement as the cause.)
     with Agent(
         instructions=(
             "You audit hackathon briefs. Call audit_current_brief first, then "
@@ -413,10 +520,11 @@ def run_agent(brief_text: str, config_path: str) -> str:
         session_id="briefgate", config_path=config_path) as agent:
         result = agent.run(
             "Audit the hackathon brief under review and explain the verdict.")
-        return result.text
+        record = turn_record("agent", result)
+        return record["text"], [record]
 
 
-def run_multi_agent(brief_text: str, config_path: str) -> str:
+def run_multi_agent(brief_text: str, config_path: str):
     """Three specialist OpenMinion agents + one coordinator agent.
 
     Each specialist gets exactly one read-only tool returning its own
@@ -429,6 +537,7 @@ def run_multi_agent(brief_text: str, config_path: str) -> str:
 
     merged = specialist_audit(brief_text)
     narrations = {}
+    records = []
     for agent_name, slice_ in merged["specialists"].items():
         @tool(min_scope="READ_ONLY", idempotent=True)
         def specialist_checks(_slice=slice_) -> str:
@@ -446,8 +555,10 @@ def run_multi_agent(brief_text: str, config_path: str) -> str:
             tools=[specialist_checks],
             session_id=f"briefgate-{agent_name}",
             config_path=config_path) as agent:
-            narrations[agent_name] = agent.run(
-                "Explain your specialist slice of the brief audit.").text
+            record = turn_record(agent_name, agent.run(
+                "Explain your specialist slice of the brief audit."))
+            records.append(record)
+            narrations[agent_name] = record["text"]
 
     @tool(min_scope="READ_ONLY", idempotent=True)
     def merged_audit() -> str:
@@ -466,11 +577,14 @@ def run_multi_agent(brief_text: str, config_path: str) -> str:
         tools=[merged_audit],
         session_id="briefgate-coordinator",
         config_path=config_path) as agent:
-        coordination = agent.run(
-            "Coordinate the specialist audit and explain the verdict.").text
+        record = turn_record("coordinator", agent.run(
+            "Coordinate the specialist audit and explain the verdict."))
+        records.append(record)
+        coordination = record["text"]
     parts = [f"--- {name} ---\n{text}" for name, text in narrations.items()]
     parts.append(f"--- coordinator ---\n{coordination}")
-    return "\n\n".join(parts)
+    parts.append(render_turn_outcomes(records))
+    return "\n\n".join(parts), records
 
 
 def _read_input(path: str) -> str:
@@ -518,21 +632,28 @@ def main(argv=None):
         (out / "report.md").write_text("# BriefGate report\n\n```\n" + report +
                                        "\n```\n", encoding="utf-8")
         print(f"\nWrote {out/'facts.json'} and {out/'report.md'}")
+    exit_code = 0
     if a.agent:
         try:
-            print("\n--- OpenMinion agent ---\n" + run_agent(text, a.config))
+            narration, records = run_agent(text, a.config)
+            print("\n--- OpenMinion agent ---\n" + narration)
+            print(render_turn_outcomes(records))
+            exit_code = aggregate_exit_code(records)
         except Exception as e:  # deterministic result above stays valid
             print(f"agent layer failed: {type(e).__name__}: {e}", file=sys.stderr)
             return 3
     if a.multi_agent:
         try:
-            print("\n--- OpenMinion multi-agent ---\n"
-                  + run_multi_agent(text, a.config))
+            narration, records = run_multi_agent(text, a.config)
+            print("\n--- OpenMinion multi-agent ---\n" + narration)
+            # Non-zero when any turn failed / is waiting / is unverified:
+            # exit 0 must never claim a partial run succeeded.
+            exit_code = aggregate_exit_code(records)
         except Exception as e:  # deterministic result above stays valid
             print(f"multi-agent layer failed: {type(e).__name__}: {e}",
                   file=sys.stderr)
             return 3
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":

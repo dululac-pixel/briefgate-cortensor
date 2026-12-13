@@ -19,12 +19,14 @@ inventing facts.
 
 The model never supplies facts. Code collects them; the model only explains
 them. The tools take no text argument — they close over the exact brief the
-user supplied — so neither the model nor a prompt injection inside the
-brief can substitute different text to audit. The raw brief is not put
-in the prompt at all: the model only ever sees tool output, which
-includes short evidence snippets quoted from the brief — the agent
-instructions tell the model to treat those snippets as untrusted
-quoted data, never as instructions. Every check returns
+user supplied — so the model cannot substitute different text to audit.
+The raw brief is not put in the prompt at all: the model only ever sees
+tool output, which includes short evidence snippets quoted from the
+brief. That reduces the injection surface but does not remove it:
+snippets in tool output remain untrusted quoted data, bounded in length,
+labelled untrusted in the agent instructions, and tool permission is
+explicit `READ_ONLY`. The deterministic verdict, not the narration, is
+the source of truth. Every check returns
 `status / evidence / fix`, and `--out-dir` writes `facts.json` + `report.md`
 so a reviewer can verify the verdict against what the tools actually saw.
 
@@ -61,7 +63,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python briefgate.py sample-brief.md --json
 .venv/bin/python briefgate.py sample-brief.md --out-dir out/
 .venv/bin/python briefgate.py sample-brief.md --specialists  # 3-specialist split, offline
-.venv/bin/python -m unittest -v                          # 38 tests
+.venv/bin/python -m unittest -v                          # 43 tests
 ```
 
 ### Agent layer (real model)
@@ -126,7 +128,13 @@ Checks (11): 8 pass, 3 warn, 0 fail
   narrated their slices correctly from tool output, but
   submission_agent returned "closure judgment unavailable" and the
   coordinator returned the canned task-conditions reply — with process
-  exit code 0. See `MULTI-REAL-20261213.txt`. The deterministic
+  exit code 0. See `MULTI-REAL-20261213.txt`. That exit code was this
+  application's own decision (maintainer feedback, 13 Dec 2026): the old
+  code kept only `Agent.run(...).text`. BriefGate now keeps the structured
+  per-turn result (`run_state`/`metadata`/`stats`/`raw`), classifies each
+  turn from those fields only (never by matching reply text), prints the
+  per-turn outcomes, and exits non-zero (4) when any turn is failed,
+  waiting, or unverified. The deterministic
   specialist split is fully tested offline and the single-agent
   real-model run is recorded cleanly; a clean 4-agent narration still
   needs a retry outside free-tier rate limits.

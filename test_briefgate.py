@@ -1,6 +1,8 @@
 import unittest
-from briefgate import (CHECK_NAMES, SPECIALISTS, audit_brief, main,
-                       render, render_specialists, specialist_audit)
+from briefgate import (CHECK_NAMES, SPECIALISTS, aggregate_exit_code,
+                       audit_brief, classify_turn, main, render,
+                       render_specialists, render_turn_outcomes,
+                       specialist_audit, turn_record)
 
 COR = """Cortensor Hackathon #5. Prizes stated in USD value and paid in $COR equivalent.
 Total proposed prize pool: $1,150. Submission deadline: December 18, 2026.
@@ -314,6 +316,69 @@ class TestDepthPass13Dec(unittest.TestCase):
                         "eligible. Deadline Jan 1, 2027 UTC.")
         self.assertEqual(r["verdict"], "GAS")
         self.assertEqual(check_of(r, "eligibility")["status"], "warn")
+
+
+class _FakeResult:
+    """Structured AgentRunResult stand-in: text + run_state/metadata/stats."""
+
+    def __init__(self, text="ok", run_state=None, metadata=None,
+                 stats=None, raw=None, run_id="run-1", is_error=None):
+        self.text, self.run_state, self.metadata = text, run_state, metadata
+        self.stats, self.raw, self.run_id = stats, raw, run_id
+        self.is_error = is_error
+
+
+class TestStructuredTurnOutcomes(unittest.TestCase):
+    """Maintainer feedback 13 Dec 2026: exit code is the app's decision."""
+
+    def test_record_keeps_structured_fields_not_just_text(self):
+        r = turn_record("prize_agent", _FakeResult(
+            run_state="done", metadata={"model": "qwen"},
+            stats={"tokens": 10}, raw={"status": "done"}))
+        self.assertEqual(r["outcome"], "done")
+        self.assertEqual(r["metadata"], {"model": "qwen"})
+        self.assertEqual(r["stats"], {"tokens": 10})
+        self.assertEqual(r["run_id"], "run-1")
+
+    def test_partial_run_exits_nonzero(self):
+        # The recorded 13 Dec shape: 2 done, 1 unverified, 1 waiting_user.
+        records = [
+            turn_record("prize_agent", _FakeResult(run_state="done")),
+            turn_record("risk_agent", _FakeResult(run_state="done")),
+            turn_record("submission_agent",
+                        _FakeResult(run_state="closure_unverified")),
+            turn_record("coordinator", _FakeResult(run_state="waiting_user")),
+        ]
+        self.assertEqual([r["outcome"] for r in records],
+                         ["done", "done", "unverified", "waiting"])
+        self.assertNotEqual(aggregate_exit_code(records), 0)
+
+    def test_all_done_exits_zero_failed_exits_nonzero(self):
+        done = [turn_record("a", _FakeResult(run_state="done"))]
+        self.assertEqual(aggregate_exit_code(done), 0)
+        failed = done + [turn_record("b", _FakeResult(run_state="failed"))]
+        self.assertNotEqual(aggregate_exit_code(failed), 0)
+        self.assertNotEqual(aggregate_exit_code([]), 0)
+
+    def test_classification_never_string_matches_reply_text(self):
+        # Failure-sounding text with structured done stays done; success-
+        # sounding text with no structured status is unverified.
+        r = turn_record("a", _FakeResult(
+            text="closure judgment unavailable; turn marked unverified",
+            run_state="done"))
+        self.assertEqual(r["outcome"], "done")
+        r = turn_record("b", _FakeResult(text="All checks passed!"))
+        self.assertEqual(r["outcome"], "unverified")
+        self.assertEqual(classify_turn({"status": None, "is_error": True}),
+                         "failed")
+
+    def test_status_found_in_metadata_or_raw(self):
+        r = turn_record("a", _FakeResult(metadata={"status": "waiting_user"}))
+        self.assertEqual(r["outcome"], "waiting")
+        r = turn_record("b", _FakeResult(raw={"run_state": "error"}))
+        self.assertEqual(r["outcome"], "failed")
+        self.assertIn("waiting", render_turn_outcomes(
+            [turn_record("c", _FakeResult(run_state="waiting"))]))
 
 
 if __name__ == "__main__":

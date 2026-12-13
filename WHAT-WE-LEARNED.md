@@ -18,7 +18,7 @@
   "score/correct", `ETH` matched "together", `SOL` matched "solution" —
   a trophy-only brief scored GAS. Word boundaries, sentence-scoped
   negation ("no entry fee", "fee waived") and "upfront KYC dominates
-  payout KYC" are now regression-tested (38 tests).
+  payout KYC" are now regression-tested (43 tests).
 - **The echo/demo path is useful for plumbing but proves nothing about
   tools.** It echoes the prompt with exit 0. The brief's "real
   model-backed run" requirement makes a provider/Portal credential the
@@ -73,3 +73,14 @@
   cannot distinguish that from success without reading the text —
   the same family as upstream #804. Our deterministic verdict never
   depended on the narration, which is exactly why that split matters.
+
+- **Exit code is the application's decision (maintainer feedback).** The
+  partial multi-agent run above exited 0 because `run_multi_agent` kept
+  only `Agent.run(...).text` and `main` returned 0 when no exception
+  escaped. Fixed: every turn keeps its structured result, classification
+  reads structured status only (no reply-string matching, no status =
+  unverified), and any failed/waiting/unverified turn exits 4. The
+  tool-only prompt claim was also softened: it reduces the injection
+  surface, it does not remove it — evidence snippets in tool output stay
+  untrusted quoted data. Our embedded-vs-tool-only comparison changed
+  model and prompt shape together, so it does not isolate the cause.
