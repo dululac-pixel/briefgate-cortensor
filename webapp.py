@@ -30,7 +30,8 @@ from briefgate import MAX_INPUT_BYTES, audit_brief, specialist_audit
 
 ROOT = Path(__file__).resolve().parent
 SAMPLES = {
-    "cortensor": ("Cortensor Hackathon #5 (sample)", "sample-brief.md", "GAS"),
+    "sample": ("Complete sample brief", "sample-brief.md", "GAS"),
+    "cortensor": ("Cortensor Hackathon #5 (real brief)", "examples/cortensor-brief.md", "GAS"),
     "full": ("Complete brief", "examples/full-brief.md", "GAS"),
     "fee": ("Entry-fee brief", "examples/fee-brief.md", "BUNUH"),
     "kyc": ("Upfront-KYC brief", "examples/kyc-upfront-brief.md", "PANTAU"),
@@ -280,7 +281,7 @@ def report_markdown(title: str, payload: dict) -> str:
     a = payload["audit"]
     lines = [f"# BriefGate report — {title}", "",
              f"**Verdict: {a['verdict']}** — {a['why']}",
-             f"Checks: {a['check_summary']['pass']} GAS · "
+             f"Checks: {a['check_summary']['pass']} pass · "
              f"{a['check_summary']['warn']} WARN · {a['check_summary']['fail']} FAIL", ""]
     for c in a["checks"]:
         lines.append(f"- **{c['check']}** [{c['status'].upper()}] {c.get('evidence','')}")
@@ -566,8 +567,8 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 async function api(path,opts){const r=await fetch(path,opts);const d=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(d.error||("Request failed ("+r.status+")"));return d;}
 
-const SAMPLES=[["cortensor","Cortensor Hackathon #5","GAS","Real sample from the official listing: $COR rail, amounts, deadline, submission items."],
-["full","Complete brief","GAS","Everything named: crypto rail, amounts, deadline, judging criteria."],
+const SAMPLES=[["sample","Complete sample brief","GAS","Complete example: 11 pass, 0 warn, 0 fail — every check named with evidence."],
+["cortensor","Cortensor Hackathon #5 (real brief)","GAS","Real listing facts: staking lock and unnamed judging criteria warn honestly."],
 ["fee","Entry-fee brief","BUNUH","Charges builders to enter — hard red flag, killed on sight."],
 ["kyc","Upfront-KYC brief","PANTAU","Identity checks for every participant before building — confirm first."],
 ["nocrypto","No crypto rail","PANTAU","Prizes with no crypto payout rail named — watch."]];
@@ -579,7 +580,7 @@ SAMPLES.forEach(([k,label,verdict,desc])=>{
 async function loadSample(k,run){const d=await api("/api/sample?name="+k);
  $("brief").value=d.text;$("title").value=d.title;hideErr();
  if(run){$("check").scrollIntoView({behavior:"smooth"});$("run").click();}}
-$("heroSample").onclick=()=>loadSample("cortensor",true);
+$("heroSample").onclick=()=>loadSample("sample",true);
 
 function hideErr(){$("err").style.display="none";$("savedOk").style.display="none";}
 function showErr(m){$("err").textContent=m;$("err").style.display="block";}
@@ -714,7 +715,7 @@ $("run").onclick=async()=>{hideErr();const btn=$("run");btn.disabled=true;btn.te
  }catch(e){showErr(e.message);}finally{btn.disabled=false;btn.textContent="Run the 11 checks";}};
 
 refreshMe();loadHistory();loadIssues();
-fetch("/api/sample?name=cortensor").then(r=>r.json()).then(d=>{$("brief").value=d.text;$("title").value=d.title;
+fetch("/api/sample?name=sample").then(r=>r.json()).then(d=>{$("brief").value=d.text;$("title").value=d.title;
  if(new URLSearchParams(location.search).get("demo")==="1")$("run").click();});
 </script></body></html>
 """

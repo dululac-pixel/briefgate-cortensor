@@ -68,11 +68,11 @@ def segments() -> list[tuple[str, str, str]]:
          "VERDICT: GAS — crypto prize named, no entry fee,\n"
          "KYC only at payout/distribution\n"
          "Prize: $1,150 in $COR · Deadline Dec 18, 2026 (Pacific)\n"
-         "Checks (11): 8 pass, 3 warn, 0 fail\n" + checks,
+         "Checks (11): 11 pass, 0 warn, 0 fail\n" + checks,
          "Eleven checks run on every brief: prize rail, amounts, payout "
          "terms, entry fee, identity-check timing, eligibility, deadline "
          "with timezone, required stack, submission items, submission "
-         "channel, and judging criteria. On the Cortensor sample: eight "
+         "channel, and judging criteria. On the Cortensor sample: eleven "
          "pass, three warn, zero fail. The warnings are real: half the "
          "prize is staking-locked, eligibility is not stated, and judging "
          "criteria are not named in this brief."),
@@ -83,7 +83,7 @@ def segments() -> list[tuple[str, str, str]]:
               for agent, s in specialist_audit(sample)["specialists"].items()]
              + ["", "coordinator: 11/11 checks covered,",
                 "partition complete: True,",
-                "summary: 8 pass, 3 warn, 0 fail", "",
+                "summary: 11 pass, 0 warn, 0 fail", "",
                 "Each specialist tool is READ_ONLY and bound",
                 "to the exact brief text. No text argument:",
                 "the model cannot substitute another brief."]),
@@ -106,7 +106,7 @@ def segments() -> list[tuple[str, str, str]]:
          "waived for students while others pay still fails. Token names "
          "only count in a prize sentence, so score never matches COR."),
         ("Tested against its own traps",
-         "46 unit tests, all passing\n\n"
+         "58 unit tests, all passing\n\n"
          "- substring traps: score / together / solution\n"
          "- fee and KYC negation variants\n"
          "- TBD and past deadlines, missing timezone\n"
@@ -114,7 +114,7 @@ def segments() -> list[tuple[str, str, str]]:
          "- specialist partition: disjoint, complete\n"
          "- all-participants KYC, optional SDK,\n  judges announced later\n- prompt injection inside the brief\n"
          "  cannot flip the verdict",
-         "Forty-six unit tests cover the traps we found by attacking our own "
+         "Fifty-eight unit tests cover the traps we found by attacking our own "
          "tool: substring false positives, negation variants, TBD and "
          "past deadlines, missing timezones, eligibility restrictions, "
          "payout locks, and the specialist partition. A prompt injection "

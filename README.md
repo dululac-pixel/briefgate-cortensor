@@ -1,7 +1,7 @@
 # BriefGate — hackathon brief auditor (Cortensor Hackathon #5)
 
-Paste a hackathon brief, get a builder's verdict — **GAS / PANTAU / BUNUH**
-(go / watch / kill) — before you spend weeks building. Deterministic tools
+Paste a hackathon brief, get a builder's verdict — **Go / Watch / Kill**
+(internal verdict codes GAS / PANTAU / BUNUH) — before you spend weeks building. Deterministic tools
 run **eleven checks** — prize rail, prize amounts, payout terms (lock /
 vesting / discretionary), entry fee, KYC timing (up front vs only at
 payout), eligibility restrictions, deadline (timezone required to pass),
@@ -56,7 +56,7 @@ specialist/coordinator split (deterministic partition regression-tested;
 `webapp.py` is a stdlib-only web service around the same deterministic
 logic, with a dashboard UI (sidebar navigation, big-number summary cards,
 the eleven checks as a table with evidence + fix per row): paste a brief
-in the browser, get the GAS / PANTAU / BUNUH verdict, the 3-specialist +
+in the browser, get the Go / Watch / Kill verdict, the 3-specialist +
 coordinator split, an on-instance audit history, and the recorded
 upstream-issue status. Hosted live at
 https://briefgate-cortensor-production.up.railway.app/ (Railway).
@@ -74,7 +74,7 @@ view, Markdown/JSON export, and five real example briefs that run live.
 Guests can audit without an account; logged-in audits are saved.
 
 Endpoints: `GET /` (UI), `GET /healthz`, `POST /api/audit`
-`{"brief": "...", "title": "..."}`, `GET /api/sample?name=cortensor|full|fee|kyc|nocrypto`,
+`{"brief": "...", "title": "..."}`, `GET /api/sample?name=sample|cortensor|full|fee|kyc|nocrypto`,
 `POST /api/auth/signup|login|logout`, `GET /api/me`, `GET /api/audits`
 (search/filter), `GET|DELETE /api/audits/<id>`, `POST /api/report`,
 `GET /api/stats`, `GET /api/history`, `GET /api/issues`.
@@ -122,24 +122,32 @@ call tools, so it proves config/session plumbing only, not model quality.
 ```
 VERDICT: GAS — crypto prize named, no entry fee found; KYC only at payout/distribution
 Prize rails: COR
-Amounts: $1,150, $500, $300, $200, $100, $50
+Amounts: $1,150
 Deadline: Submission deadline: December 18, 2026 (Pacific Time)
-Entry fee patterns: none (negated: none; free stated: False)
+Entry fee patterns: none (negated: ['entry fee']; free stated: True)
 KYC at payout: True | KYC upfront: False
-Submission items: public repository, README, demo video, pull request, building blocks note, what we learned note
-Warning: part of the prize may be locked/staked — read payout terms
-Checks (11): 8 pass, 3 warn, 0 fail
-  [pass] prize_rail: Prizes are stated in USD value and paid in $COR equivalent.
-  [warn] payout_terms: 50% liquid $COR upfront, 50% one-month staking lock. | fix: ...
-  [warn] eligibility: no evidence in brief | fix: eligibility not stated ...
-  [warn] judging_criteria: no evidence in brief | fix: judging criteria not named ...
-  ...
+Submission items: public repository, README, demo video, pull request
+Checks (11): 11 pass, 0 warn, 0 fail
+  [pass] prize_rail: Prizes paid in $COR equivalent, total pool $1,150, 100% liquid upfront.
+  [pass] prize_amounts: Prizes paid in $COR equivalent, total pool $1,150, 100% liquid upfront.
+  [pass] payout_terms: Prizes paid in $COR equivalent, total pool $1,150, 100% liquid upfront.
+  [pass] entry_fee: No entry fee.
+  [pass] kyc_timing: Identity checks only for prize distribution.
+  [pass] eligibility: Open to all builders.
+  [pass] deadline: Submission deadline: December 18, 2026 (Pacific Time)
+  [pass] required_stack: Build with the OpenMinion Python SDK.
+  [pass] submission_items: public repository, README, demo video, pull request
+  [pass] submission_channel: Submit a PR linking a public source repository, README and demo video.
+  [pass] judging_criteria: Judging criteria: innovation, technical quality and market fit.
 ```
 
 ## Limitations (honest)
 
-- `sample-brief.md` carries the DoraHacks listing's dates (deadline
-  18 Dec 2026 Pacific Time); the official docs page still listed the
+- `examples/cortensor-brief.md` carries the real DoraHacks listing facts
+  (deadline 18 Dec 2026 Pacific Time, 50% staking lock — it warns honestly
+  on payout terms, eligibility and judging criteria: 8 pass, 3 warn);
+  `sample-brief.md` is a complete example brief (11 pass, 0 warn, 0 fail).
+  The official docs page still listed the
   deadline and submission-repository URL as TBD when re-read
   13 Dec 2026. Confirm both on the live listing before submitting —
   BriefGate itself now verdicts an explicit TBD deadline PANTAU.
