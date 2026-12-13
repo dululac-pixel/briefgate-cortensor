@@ -63,7 +63,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python briefgate.py sample-brief.md --json
 .venv/bin/python briefgate.py sample-brief.md --out-dir out/
 .venv/bin/python briefgate.py sample-brief.md --specialists  # 3-specialist split, offline
-.venv/bin/python -m unittest -v                          # 45 tests
+.venv/bin/python -m unittest -v                          # 46 tests
 ```
 
 ### Agent layer (real model)

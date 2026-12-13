@@ -18,7 +18,7 @@
   "score/correct", `ETH` matched "together", `SOL` matched "solution" —
   a trophy-only brief scored GAS. Word boundaries, sentence-scoped
   negation ("no entry fee", "fee waived") and "upfront KYC dominates
-  payout KYC" are now regression-tested (45 tests).
+  payout KYC" are now regression-tested (46 tests).
 - **The echo/demo path is useful for plumbing but proves nothing about
   tools.** It echoes the prompt with exit 0. The brief's "real
   model-backed run" requirement makes a provider/Portal credential the
